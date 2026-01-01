@@ -1,0 +1,480 @@
+{
+  "brand": {
+    "name": "DRIV'N COOK",
+    "tagline": "Gourmet trucks, disciplined logistics.",
+    "description": "Driv'n Cook is a premium food-truck network: franchisees manage their truck, menu, and stock from a single portal powered by the Quarkus endpoints listed in /doc.",
+    "ctaPrimary": "Create my account",
+    "ctaSecondary": "Already a franchisee? Log in"
+  },
+  "navigation": {
+    "home": "Home",
+    "advantages": "Benefits",
+    "roadmap": "Roadmap",
+    "docs": "Docs",
+    "login": "Log in",
+    "signup": "Sign up",
+    "logout": "Log out",
+    "menu": "Menu",
+    "language": "Language"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Organic food-truck franchise",
+      "title": "Driv’n Cook",
+      "subtitle": "Join the gastronomic truck fleet that blends responsible sourcing, sleek design, and daily business coaching. You keep control of your pace, we provide the structure.",
+      "primaryCta": "Get the info pack",
+      "secondaryCta": "Talk to an advisor",
+      "highlights": [
+        { "label": "15 years of food-truck expertise", "icon": "experience" },
+        { "label": "Nationwide support", "icon": "network" },
+        { "label": "Streamlined supply chain", "icon": "supply" }
+      ],
+      "card": {
+        "title": "Your truck, your stage",
+        "description": "Open kitchen, warm counter, and premium equipment ready for lunch rushes and private events.",
+        "details": [
+          "14 m² of modular workspace",
+          "Hybrid power with silent generator",
+          "Materials: light wood, brushed steel, amber LED lighting"
+        ]
+      }
+    },
+    "pillars": [
+      {
+        "title": "Premium brand",
+        "description": "Elegant visual identity, signature recipes, and storytelling to stand out in every city.",
+        "icon": "menu"
+      },
+      {
+        "title": "Daily coaching",
+        "description": "Operational coaching, sales monitoring, and merchandising tips to grow sustainable revenue.",
+        "icon": "insights"
+      },
+      {
+        "title": "Green supply chain",
+        "description": "Partner warehouses, curated ingredients, and eco-friendly packaging.",
+        "icon": "forest"
+      }
+    ],
+    "conditions": {
+      "title": "Key conditions",
+      "subtitle": "We look for passionate profiles ready to live the street-food scene in a premium way and create strong local bonds.",
+      "badgeLabel": "Included",
+      "items": [
+        "Entry fee from €50,000, including truck customization.",
+        "Royalty scaled to revenue with progressive tiers.",
+        "Exclusive territory to protect your area and secure local partnerships."
+      ],
+      "meetingTitle": "Personalized meeting",
+      "meetingDescription": "Weekly discovery sessions to present the roadmap, financial outlook, and answer every question.",
+      "meetingCta": "Book a slot"
+    },
+    "steps": {
+      "title": "How we support you",
+      "subtitle": "A clear journey from the first idea to profitable service.",
+      "stepLabel": "Step",
+      "items": [
+        {
+          "title": "Discovery call",
+          "detail": "Share your project, target area, and learn about our financial model."
+        },
+        {
+          "title": "Signing & training",
+          "detail": "Two immersive weeks to tune your truck, menu, and local communication."
+        },
+        {
+          "title": "Launch with coaching",
+          "detail": "Field team support, opening media plan, and 90-day personalized follow-up."
+        }
+      ]
+    },
+    "testimonials": {
+      "items": [
+        {
+          "name": "Sarah, Paris",
+          "quote": "“I wanted a people-first franchise. Driv’n Cook helped me structure operations while keeping creativity alive.”"
+        },
+        {
+          "name": "Mathieu, Montreuil",
+          "quote": "“Supply runs are smooth so I can focus on premium events that boost revenue.”"
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Ready to energize your city?",
+      "description": "Get the full playbook: financial forecast, marketing support, logistics timeline, and franchisee feedback.",
+      "primary": "Download the guide",
+      "secondary": "Visit a truck"
+    }
+  },
+  "dashboard": {
+    "welcome": {
+      "title": "Franchise dashboard",
+      "subtitle": "A quick overview of your operations and next steps."
+    },
+    "summary": {
+      "title": "At a glance",
+      "applications": {
+        "title": "Applications",
+        "value": "{{count}} pending",
+        "status": "Latest status: {{status}}",
+        "cta": "View applications"
+      },
+      "supply": {
+        "title": "Supply",
+        "value": "Pickup on {{date}}",
+        "status": "Warehouse {{warehouse}}",
+        "cta": "Manage supply orders"
+      },
+      "sales": {
+        "title": "Sales today",
+        "value": "{{amount}} incl. tax",
+        "status": "+{{trend}} vs yesterday",
+        "cta": "Review sales"
+      }
+    },
+    "upcoming": {
+      "title": "Upcoming actions",
+      "appointment": "{{type}} pickup – {{warehouse}}",
+      "supply": "Order #{{code}} ({{status}})",
+      "empty": "No action planned yet."
+    },
+    "quickLinks": {
+      "title": "Quick links",
+      "profile": "Franchise profile",
+      "applications": "Applications",
+      "appointments": "Appointments",
+      "warehouses": "Warehouses & inventory",
+      "supplyOrders": "Supply orders",
+      "menu": "Menu & items",
+      "sales": "Sales & revenues"
+    },
+    "cta": {
+      "viewApplications": "View applications",
+      "manageSupply": "Manage orders",
+      "editMenu": "Edit menu",
+      "seeSales": "Analyze sales"
+    },
+    "statuses": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "DRAFT": "Draft",
+      "CONFIRMED": "Confirmed",
+      "READY": "Ready",
+      "COLLECTED": "Collected"
+    },
+    "appointmentTypes": {
+      "SUPPLY_PICKUP": "Supply",
+      "TRUCK_PICKUP": "Truck"
+    }
+  },
+  "salesHistory": {
+    "title": "Sales history",
+    "subtitle": "Analyze sales per period and menu item based on GET /sales.",
+    "cta": {
+      "back": "Back",
+      "refresh": "Refresh",
+      "export": "Export CSV",
+      "apply": "Apply filters",
+      "reset": "Reset"
+    },
+    "filters": {
+      "from": "From",
+      "to": "To",
+      "menuItem": "Menu item",
+      "menuItemAll": "All menu items"
+    },
+    "validation": {
+      "range": "The end date must be after the start date."
+    },
+    "totals": {
+      "title": "Current totals",
+      "quantityLabel": "{{count}} items sold",
+      "amountLabel": "€{{amount}} incl. tax"
+    },
+    "table": {
+      "date": "Date",
+      "item": "Menu item",
+      "quantity": "Qty",
+      "total": "Total",
+      "channel": "Channel"
+    },
+    "channels": {
+      "ON_SITE": "On site",
+      "RESERVATION": "Reservation"
+    },
+    "messages": {
+      "empty": "No sales match your filters.",
+      "exportSuccess": "CSV export ready (mock).",
+      "refresh": "Data refreshed (mock)."
+    }
+  },
+  "profile": {
+    "title": "Franchise profile",
+    "subtitle": "Keep your details up to date for smoother back-office processing.",
+    "sections": {
+      "identity": "Identity",
+      "contact": "Contact",
+      "company": "Company",
+      "address": "Address"
+    },
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "phone": "Phone",
+      "companyName": "Company name",
+      "address": "Full address"
+    },
+    "helper": {
+      "email": "Email can only be changed by support.",
+      "updated": "Changes saved (mock)."
+    },
+    "cta": {
+      "save": "Save",
+      "back": "Back to dashboard"
+    }
+  },
+  "franchiseTerms": {
+    "title": "Franchise terms",
+    "subtitle": "Read-only data provided by GET /franchise-terms.",
+    "fields": {
+      "version": "Version",
+      "entryFee": "Entry fee",
+      "royalty": "Royalty",
+      "supplyRule": "Supply rule",
+      "content": "Full summary"
+    },
+    "cta": {
+      "back": "Back",
+      "dashboard": "Back to dashboard"
+    }
+  },
+  "franchiseApplications": {
+    "title": "Franchise applications",
+    "subtitle": "Track each request, keep an eye on statuses, and mark payments before the real API calls are wired.",
+    "cta": {
+      "new": "New application",
+      "refresh": "Refresh list",
+      "markPayment": "Mark payment"
+    },
+    "table": {
+      "headers": {
+        "id": "ID",
+        "status": "Status",
+        "paid": "Paid",
+        "paymentMethod": "Payment method",
+        "paymentRef": "Payment ref",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "actions": "Actions"
+      }
+    },
+    "badges": {
+      "paid": "Paid",
+      "unpaid": "Unpaid"
+    },
+    "paymentMethods": {
+      "CASH": "Cash",
+      "CARD": "Card",
+      "BANK_TRANSFER": "Bank transfer"
+    },
+    "messages": {
+      "empty": "No applications yet.",
+      "created": "Application submitted (mock).",
+      "paymentUpdated": "Payment status updated (mock)."
+    },
+    "create": {
+      "title": "Submit a new request",
+      "noteLabel": "Motivation note",
+      "notePlaceholder": "Explain your project, target territory, or expected launch date.",
+      "submit": "Submit",
+      "cancel": "Cancel",
+      "validation": {
+        "noteRequired": "Please write a short note."
+      }
+    },
+    "payment": {
+      "title": "Payment update",
+      "paidSwitch": "Application paid",
+      "methodLabel": "Payment method",
+      "methodPlaceholder": "Select a method",
+      "refLabel": "Reference (optional)",
+      "helper": "Allowed values follow DTO PaymentMethod: CASH, CARD, BANK_TRANSFER.",
+      "submit": "Update",
+      "cancel": "Cancel",
+      "validation": {
+        "methodRequired": "Select a method when marking the application as paid."
+      }
+    }
+  },
+  "warehouses": {
+    "title": "Warehouses & stock",
+    "subtitle": "Mocked read-only data for GET /warehouses and GET /warehouses/{id}/inventory-items.",
+    "cta": {
+      "back": "Back to dashboard",
+      "viewStock": "View stock",
+      "close": "Close"
+    },
+    "table": {
+      "headers": {
+        "name": "Warehouse",
+        "address": "Address",
+        "phone": "Phone",
+        "actions": "Actions"
+      }
+    },
+    "inventory": {
+      "title": "Available stock",
+      "empty": "No inventory items for this warehouse.",
+      "headers": {
+        "name": "Item",
+        "unit": "Unit",
+        "quantity": "Available"
+      }
+    }
+  },
+  "supplyOrders": {
+    "title": "Supply orders",
+    "subtitle": "Mock views aligned with GET/POST/PATCH endpoints from doc/endpoints.md (SupplyOrder + SupplyOrderItem).",
+    "cta": {
+      "back": "Back to dashboard",
+      "new": "New order",
+      "refresh": "Refresh",
+      "manageItems": "Manage items",
+      "updateMeta": "Update order"
+    },
+    "table": {
+      "headers": {
+        "code": "Order",
+        "status": "Status",
+        "warehouse": "Warehouse",
+        "paid": "Payment",
+        "updatedAt": "Updated",
+        "actions": "Actions"
+      }
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "CONFIRMED": "Confirmed",
+      "READY": "Ready",
+      "COLLECTED": "Collected"
+    },
+    "payment": {
+      "paid": "Paid",
+      "unpaid": "Unpaid"
+    },
+    "create": {
+      "title": "Create supply order",
+      "warehouseLabel": "Pickup warehouse",
+      "warehousePlaceholder": "Select a warehouse",
+      "noteLabel": "Internal note (optional)",
+      "submit": "Create",
+      "cancel": "Cancel",
+      "validation": {
+        "warehouseRequired": "Select a warehouse before creating the order."
+      },
+      "success": "Supply order created (mock)."
+    },
+    "items": {
+      "title": "Manage order items",
+      "empty": "No items yet.",
+      "headers": {
+        "name": "Item",
+        "unit": "Unit",
+        "quantity": "Quantity"
+      },
+      "add": {
+        "inventoryLabel": "Inventory item",
+        "inventoryPlaceholder": "Select an item",
+        "quantityLabel": "Quantity",
+        "submit": "Add",
+        "validation": {
+          "inventoryRequired": "Choose an item from the list.",
+          "quantityPositive": "Quantity must be greater than 0."
+        }
+      },
+      "update": {
+        "quantityLabel": "Quantity"
+      },
+      "success": "Items updated (mock)."
+    },
+    "metadata": {
+      "title": "Update order",
+      "statusLabel": "Status",
+      "warehouseLabel": "Pickup warehouse",
+      "paymentSwitch": "Order paid",
+      "paymentMethodLabel": "Payment method",
+      "paymentRefLabel": "Reference",
+      "submit": "Save",
+      "cancel": "Cancel",
+      "validation": {
+        "warehouseRequired": "Select a warehouse.",
+        "paymentMethodRequired": "Select a method when the order is marked paid."
+      },
+      "success": "Order updated (mock)."
+    }
+  },
+  "appointments": {
+    "title": "Appointments",
+    "subtitle": "Mock planning aligned with POST /appointments and PATCH /appointments/{id} (see doc/endpoints.md).",
+    "cta": {
+      "back": "Back to dashboard",
+      "new": "Plan appointment",
+      "refresh": "Refresh",
+      "edit": "Edit"
+    },
+    "table": {
+      "headers": {
+        "type": "Type",
+        "warehouse": "Warehouse",
+        "link": "Link",
+        "datetime": "Date & time",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "typeOptions": {
+      "SUPPLY_PICKUP": "Supply pickup",
+      "TRUCK_PICKUP": "Truck pickup"
+    },
+    "statusOptions": {
+      "SCHEDULED": "Scheduled",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "messages": {
+      "empty": "No appointments yet.",
+      "created": "Appointment created (mock).",
+      "updated": "Appointment updated (mock)."
+    },
+    "create": {
+      "title": "Plan an appointment",
+      "typeLabel": "Type",
+      "warehouseLabel": "Warehouse",
+      "warehousePlaceholder": "Select a warehouse",
+      "supplyOrderLabel": "Supply order",
+      "supplyOrderPlaceholder": "Select an order",
+      "truckLabel": "Truck",
+      "truckPlaceholder": "Select a truck",
+      "datetimeLabel": "Date & time",
+      "submit": "Create",
+      "cancel": "Cancel",
+      "validation": {
+        "typeRequired": "Select a type.",
+        "warehouseRequired": "Select a warehouse.",
+        "datetimeRequired": "Select a date and time.",
+        "supplyOrderRequired": "Choose a supply order for this pickup.",
+        "truckRequired": "Choose a truck for this pickup."
+      }
+    },
+    "edit": {
+      "title": "Edit appointment",
+      "datetimeLabel": "Date & time",
+      "statusLabel": "Status",
+      "submit": "Save",
+      "cancel": "Cancel"
+    }
+  }
+}

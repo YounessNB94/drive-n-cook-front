@@ -1,0 +1,162 @@
+import React from 'react';
+import {
+  AppBar,
+  Box,
+  Button,
+  Divider,
+  Drawer,
+  FormControlLabel,
+  IconButton,
+  Stack,
+  Switch,
+  Toolbar,
+  Typography,
+  useMediaQuery,
+} from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseIcon from '@mui/icons-material/Close';
+import { useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
+import logo from '../../assets/images/LogoDNC.svg';
+
+const navLinks: Array<{ key: string; href: string }> = [
+  { key: 'navigation.home', href: '#hero' },
+  { key: 'navigation.advantages', href: '#advantages' },
+  { key: 'navigation.roadmap', href: '#roadmap' },
+  { key: 'navigation.docs', href: '#docs' },
+];
+
+interface HeaderProps {
+  isAuthenticated: boolean;
+  onLogin: () => void;
+  onLogout: () => void;
+}
+
+const Header = ({ isAuthenticated, onLogin, onLogout }: HeaderProps): React.ReactElement => {
+  const { t, i18n } = useTranslation();
+  const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const currentLang = i18n.language?.startsWith('en') ? 'en' : 'fr';
+
+  const handleLanguageToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const nextLanguage = event.target.checked ? 'en' : 'fr';
+    void i18n.changeLanguage(nextLanguage);
+  };
+
+  const handleDrawerToggle = () => {
+    setMobileOpen((prev) => !prev);
+  };
+
+  const renderNavButtons = () => (
+    <Stack direction="row" spacing={1.5} alignItems="center" component="nav">
+      {navLinks.map(({ key, href }) => (
+        <Button key={key} href={href} sx={{ color: 'text.primary', fontWeight: 500 }}>
+          {t(key)}
+        </Button>
+      ))}
+    </Stack>
+  );
+
+  const languageSwitch = (
+    <FormControlLabel
+      control={
+        <Switch
+          color="secondary"
+          checked={currentLang === 'en'}
+          onChange={handleLanguageToggle}
+          inputProps={{ 'aria-label': t('navigation.language') }}
+        />
+      }
+      label={`${currentLang === 'en' ? 'EN' : 'FR'}`}
+      labelPlacement="start"
+      sx={{ ml: 2 }}
+    />
+  );
+
+    const authButtons = isAuthenticated ? (
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
+        <Button variant="contained" color="secondary" onClick={onLogout}>
+          {t('navigation.logout')}
+        </Button>
+      </Stack>
+    ) : (
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
+        <Button variant="text" color="primary" onClick={onLogin}>
+          {t('navigation.login')}
+        </Button>
+        <Button variant="contained" color="secondary" onClick={onLogin}>
+          {t('navigation.signup')}
+        </Button>
+      </Stack>
+    );
+
+  return (
+    <>
+      <AppBar
+        position="sticky"
+        color="inherit"
+        elevation={0}
+        sx={{
+          borderBottom: '1px solid rgba(0,0,0,0.08)',
+          backdropFilter: 'blur(8px)',
+        }}
+      >
+        <Toolbar sx={{ justifyContent: 'space-between', gap: 2 }}>
+          <Box display="flex" alignItems="center" gap={1.5}>
+            <Box
+              component="img"
+              src={logo}
+              alt={t('brand.name')}
+              sx={{ height: 64, width: 'auto' }}
+            />
+            <Box>
+              <Typography variant="h6" color="text.primary" sx={{ lineHeight: 1 }}>
+                {t('brand.name')}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {t('brand.tagline')}
+              </Typography>
+            </Box>
+          </Box>
+
+          {isDesktop ? (
+            <Stack direction="row" spacing={3} alignItems="center">
+              {renderNavButtons()}
+              {languageSwitch}
+              {authButtons}
+            </Stack>
+          ) : (
+            <IconButton color="primary" onClick={handleDrawerToggle} aria-label="open menu">
+              <MenuIcon />
+            </IconButton>
+          )}
+        </Toolbar>
+      </AppBar>
+
+      <Drawer anchor="right" open={mobileOpen} onClose={handleDrawerToggle} keepMounted>
+        <Box sx={{ width: 280, p: 3 }} role="presentation">
+          <Stack direction="row" justifyContent="space-between" alignItems="center" mb={2}>
+            <Typography variant="h6">{t('navigation.menu')}</Typography>
+            <IconButton aria-label="close menu" onClick={handleDrawerToggle}>
+              <CloseIcon />
+            </IconButton>
+          </Stack>
+          <Stack spacing={1.5} mb={3}>
+            {navLinks.map(({ key, href }) => (
+              <Button key={key} href={href} onClick={handleDrawerToggle} sx={{ justifyContent: 'flex-start' }}>
+                {t(key)}
+              </Button>
+            ))}
+          </Stack>
+          <Divider sx={{ mb: 2 }} />
+          {languageSwitch}
+          <Divider sx={{ my: 2 }} />
+          {authButtons}
+        </Box>
+      </Drawer>
+    </>
+  );
+};
+
+export default Header;

@@ -1,0 +1,480 @@
+{
+  "brand": {
+    "name": "DRIV'N COOK",
+    "tagline": "Food-trucks premium, logistique maîtrisée.",
+    "description": "Driv'n Cook est un réseau de food-trucks gastronomiques : les franchisés pilotent camion, menu et stock depuis un portail aligné sur les endpoints Quarkus décrits dans /doc.",
+    "ctaPrimary": "Créer mon compte",
+    "ctaSecondary": "Déjà franchisé ? Connexion"
+  },
+  "navigation": {
+    "home": "Accueil",
+    "advantages": "Avantages",
+    "roadmap": "Feuille de route",
+    "docs": "Docs",
+    "login": "Connexion",
+    "signup": "Inscription",
+    "logout": "Déconnexion",
+    "menu": "Menu",
+    "language": "Langue"
+  },
+  "landing": {
+    "hero": {
+      "badge": "Franchise food-truck responsable",
+      "title": "Driv’n Cook",
+      "subtitle": "Rejoins la flotte gastronomique qui combine sourcing responsable, design travaillé et coaching business quotidien.",
+      "primaryCta": "Recevoir le dossier",
+      "secondaryCta": "Parler à un conseiller",
+      "highlights": [
+        { "label": "15 ans d'expertise food-truck", "icon": "experience" },
+        { "label": "Support national", "icon": "network" },
+        { "label": "Chaîne supply optimisée", "icon": "supply" }
+      ],
+      "card": {
+        "title": "Ton camion, ta scène",
+        "description": "Cuisine ouverte, comptoir chaleureux et équipement premium pour le rush de midi comme les événements privés.",
+        "details": [
+          "14 m² d'espace modulable",
+          "Énergie hybride avec générateur silencieux",
+          "Matériaux : bois clair, acier brossé, LED ambrées"
+        ]
+      }
+    },
+    "pillars": [
+      {
+        "title": "Marque premium",
+        "description": "Identité élégante, recettes signature et storytelling pour se démarquer.",
+        "icon": "menu"
+      },
+      {
+        "title": "Coaching quotidien",
+        "description": "Coaching opérationnel, suivi des ventes et merchandising pour une croissance durable.",
+        "icon": "insights"
+      },
+      {
+        "title": "Supply vert",
+        "description": "Entrepôts partenaires, ingrédients sourcés et packaging responsable.",
+        "icon": "forest"
+      }
+    ],
+    "conditions": {
+      "title": "Conditions clés",
+      "subtitle": "Nous privilégions les profils passionnés prêts à créer du lien local.",
+      "badgeLabel": "Inclus",
+      "items": [
+        "Droit d’entrée à partir de 50 000 € incluant la personnalisation du camion.",
+        "Redevence d’exploitation ajustée au chiffre d’affaires avec paliers progressifs.",
+        "Zone d’exclusivité définie pour protéger ton territoire et faciliter les partenariats locaux."
+      ],
+      "meetingTitle": "Rencontre personnalisée",
+      "meetingDescription": "Nous organisons des sessions découvertes chaque semaine pour présenter la feuille de route, les projections financières et répondre aux questions.",
+      "meetingCta": "Réserver un créneau"
+    },
+    "steps": {
+      "title": "Comment on t’accompagne",
+      "subtitle": "Un parcours clair pour passer de l’idée aux premiers revenus.",
+      "stepLabel": "Étape",
+      "items": [
+        {
+          "title": "Rencontre",
+          "detail": "Partage ton projet, ton territoire cible et découvre notre modèle économique."
+        },
+        {
+          "title": "Signature & formation",
+          "detail": "Deux semaines intensives pour calibrer camion, menu et communication locale."
+        },
+        {
+          "title": "Lancement accompagné",
+          "detail": "Support terrain, plan média d’ouverture et suivi personnalisé pendant 90 jours."
+        }
+      ]
+    },
+    "testimonials": {
+      "items": [
+        {
+          "name": "Sarah, Paris",
+          "quote": "“Je voulais une franchise humaine. Driv’n Cook m’a aidée à structurer mes opérations tout en gardant ma créativité en cuisine.”"
+        },
+        {
+          "name": "Mathieu, Nanterre",
+          "quote": "“Les supply runs sont fluides et je peux me concentrer sur les événements premium qui boostent mon chiffre.”"
+        }
+      ]
+    },
+    "finalCta": {
+      "title": "Prêt à faire vibrer ta ville ?",
+      "description": "Contacte-nous pour recevoir la projection financière, l’accompagnement marketing, le calendrier logistique et les retours des franchisés.",
+      "primary": "Télécharger le guide",
+      "secondary": "Visiter un camion"
+    }
+  },
+  "dashboard": {
+    "welcome": {
+      "title": "Tableau de bord franchise",
+      "subtitle": "Vue synthétique de tes opérations et prochaines actions."
+    },
+    "summary": {
+      "title": "En un coup d’œil",
+      "applications": {
+        "title": "Candidatures",
+        "value": "{{count}} en attente",
+        "status": "Dernier statut : {{status}}",
+        "cta": "Voir les candidatures"
+      },
+      "supply": {
+        "title": "Approvisionnement",
+        "value": "Retrait le {{date}}",
+        "status": "Warehouse {{warehouse}}",
+        "cta": "Gérer les commandes"
+      },
+      "sales": {
+        "title": "Ventes du jour",
+        "value": "{{amount}} € TTC",
+        "status": "+{{trend}} vs hier",
+        "cta": "Analyser les ventes"
+      }
+    },
+    "upcoming": {
+      "title": "Actions à venir",
+      "appointment": "Retrait {{type}} – {{warehouse}}",
+      "supply": "Commande #{{code}} ({{status}})",
+      "empty": "Rien de planifié pour le moment."
+    },
+    "quickLinks": {
+      "title": "Liens rapides",
+      "profile": "Profil franchisé",
+      "applications": "Candidatures",
+      "appointments": "Rendez-vous",
+      "warehouses": "Entrepôts & stock",
+      "supplyOrders": "Approvisionnements",
+      "menu": "Menu & plats",
+      "sales": "Ventes & revenus"
+    },
+    "cta": {
+      "viewApplications": "Voir les candidatures",
+      "manageSupply": "Gérer les commandes",
+      "editMenu": "Éditer le menu",
+      "seeSales": "Analyser les ventes"
+    },
+    "statuses": {
+      "PENDING": "En attente",
+      "APPROVED": "Approuvée",
+      "REJECTED": "Refusée",
+      "DRAFT": "Brouillon",
+      "CONFIRMED": "Confirmée",
+      "READY": "Prête",
+      "COLLECTED": "Collectée"
+    },
+    "appointmentTypes": {
+      "SUPPLY_PICKUP": "Approvisionnement",
+      "TRUCK_PICKUP": "Camion"
+    }
+  },
+  "salesHistory": {
+    "title": "Historique des ventes",
+    "subtitle": "Analyse les quantités et le chiffre par plat via GET /sales.",
+    "cta": {
+      "back": "Retour",
+      "refresh": "Rafraîchir",
+      "export": "Exporter CSV",
+      "apply": "Filtrer",
+      "reset": "Réinitialiser"
+    },
+    "filters": {
+      "from": "Du",
+      "to": "Au",
+      "menuItem": "Plat",
+      "menuItemAll": "Tous les plats"
+    },
+    "validation": {
+      "range": "La date de fin doit être postérieure à la date de début."
+    },
+    "totals": {
+      "title": "Totaux courants",
+      "quantityLabel": "{{count}} pièces vendues",
+      "amountLabel": "{{amount}} € TTC"
+    },
+    "table": {
+      "date": "Date",
+      "item": "Plat",
+      "quantity": "Qté",
+      "total": "Total",
+      "channel": "Canal"
+    },
+    "channels": {
+      "ON_SITE": "Sur place",
+      "RESERVATION": "Réservation"
+    },
+    "messages": {
+      "empty": "Aucune vente pour ce filtre.",
+      "exportSuccess": "Export CSV prêt (mock).",
+      "refresh": "Données rafraîchies (mock)."
+    }
+  },
+  "profile": {
+    "title": "Profil franchisé",
+    "subtitle": "Garde tes informations à jour pour faciliter les démarches back-office.",
+    "sections": {
+      "identity": "Identité",
+      "contact": "Contact",
+      "company": "Entreprise",
+      "address": "Adresse"
+    },
+    "fields": {
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Email",
+      "phone": "Téléphone",
+      "companyName": "Société",
+      "address": "Adresse complète"
+    },
+    "helper": {
+      "email": "L'email ne peut être modifié qu'en contactant le support.",
+      "updated": "Modifications sauvegardées (mock)."
+    },
+    "cta": {
+      "save": "Enregistrer",
+      "back": "Retour au tableau de bord"
+    }
+  },
+  "franchiseTerms": {
+    "title": "Conditions de franchise",
+    "subtitle": "Synthèse officielle issue de GET /franchise-terms.",
+    "fields": {
+      "version": "Version",
+      "entryFee": "Droit d’entrée",
+      "royalty": "Redevance",
+      "supplyRule": "Règle supply",
+      "content": "Résumé complet"
+    },
+    "cta": {
+      "back": "Retour",
+      "dashboard": "Retour au tableau de bord"
+    }
+  },
+  "franchiseApplications": {
+    "title": "Candidatures franchise",
+    "subtitle": "Suis chaque demande, vérifie les statuts et marque le paiement avant l’intégration API complète.",
+    "cta": {
+      "new": "Nouvelle candidature",
+      "refresh": "Rafraîchir",
+      "markPayment": "Marquer le paiement"
+    },
+    "table": {
+      "headers": {
+        "id": "ID",
+        "status": "Statut",
+        "paid": "Paiement",
+        "paymentMethod": "Méthode",
+        "paymentRef": "Référence",
+        "createdAt": "Créée le",
+        "updatedAt": "Mise à jour",
+        "actions": "Actions"
+      }
+    },
+    "badges": {
+      "paid": "Payée",
+      "unpaid": "Impayée"
+    },
+    "paymentMethods": {
+      "CASH": "Espèces",
+      "CARD": "Carte",
+      "BANK_TRANSFER": "Virement"
+    },
+    "messages": {
+      "empty": "Aucune candidature pour l’instant.",
+      "created": "Candidature enregistrée (mock).",
+      "paymentUpdated": "Statut de paiement mis à jour (mock)."
+    },
+    "create": {
+      "title": "Déposer une candidature",
+      "noteLabel": "Note de motivation",
+      "notePlaceholder": "Explique ton projet, ta zone cible ou la date de lancement visée.",
+      "submit": "Envoyer",
+      "cancel": "Annuler",
+      "validation": {
+        "noteRequired": "Merci de saisir une note."
+      }
+    },
+    "payment": {
+      "title": "Mise à jour paiement",
+      "paidSwitch": "Candidature réglée",
+      "methodLabel": "Méthode de paiement",
+      "methodPlaceholder": "Choisir une méthode",
+      "refLabel": "Référence (optionnel)",
+      "helper": "Méthodes autorisées (DTO PaymentMethod) : CASH, CARD, BANK_TRANSFER.",
+      "submit": "Mettre à jour",
+      "cancel": "Annuler",
+      "validation": {
+        "methodRequired": "Choisir une méthode quand la candidature est marquée comme payée."
+      }
+    }
+  },
+  "warehouses": {
+    "title": "Entrepôts & stock",
+    "subtitle": "Données mockées équivalentes à GET /warehouses et GET /warehouses/{id}/inventory-items.",
+    "cta": {
+      "back": "Retour au tableau de bord",
+      "viewStock": "Voir le stock",
+      "close": "Fermer"
+    },
+    "table": {
+      "headers": {
+        "name": "Entrepôt",
+        "address": "Adresse",
+        "phone": "Téléphone",
+        "actions": "Actions"
+      }
+    },
+    "inventory": {
+      "title": "Stock disponible",
+      "empty": "Aucun article pour cet entrepôt.",
+      "headers": {
+        "name": "Article",
+        "unit": "Unité",
+        "quantity": "Disponible"
+      }
+    }
+  },
+  "supplyOrders": {
+    "title": "Commandes d’approvisionnement",
+    "subtitle": "Écrans mockés alignés avec GET/POST/PATCH décrits dans doc/endpoints.md (SupplyOrder + SupplyOrderItem).",
+    "cta": {
+      "back": "Retour au tableau de bord",
+      "new": "Nouvelle commande",
+      "refresh": "Rafraîchir",
+      "manageItems": "Gérer les lignes",
+      "updateMeta": "Mettre à jour"
+    },
+    "table": {
+      "headers": {
+        "code": "Commande",
+        "status": "Statut",
+        "warehouse": "Entrepôt",
+        "paid": "Paiement",
+        "updatedAt": "Mise à jour",
+        "actions": "Actions"
+      }
+    },
+    "statuses": {
+      "DRAFT": "Brouillon",
+      "CONFIRMED": "Confirmée",
+      "READY": "Prête",
+      "COLLECTED": "Collectée"
+    },
+    "payment": {
+      "paid": "Payée",
+      "unpaid": "Impayée"
+    },
+    "create": {
+      "title": "Créer une commande",
+      "warehouseLabel": "Entrepôt de retrait",
+      "warehousePlaceholder": "Choisir un entrepôt",
+      "noteLabel": "Note interne (optionnel)",
+      "submit": "Créer",
+      "cancel": "Annuler",
+      "validation": {
+        "warehouseRequired": "Merci de choisir un entrepôt avant de créer la commande."
+      },
+      "success": "Commande créée (mock)."
+    },
+    "items": {
+      "title": "Gérer les lignes",
+      "empty": "Aucune ligne pour le moment.",
+      "headers": {
+        "name": "Article",
+        "unit": "Unité",
+        "quantity": "Quantité"
+      },
+      "add": {
+        "inventoryLabel": "Article entrepôt",
+        "inventoryPlaceholder": "Choisir un article",
+        "quantityLabel": "Quantité",
+        "submit": "Ajouter",
+        "validation": {
+          "inventoryRequired": "Choisir un article dans la liste.",
+          "quantityPositive": "La quantité doit être supérieure à 0."
+        }
+      },
+      "update": {
+        "quantityLabel": "Quantité"
+      },
+      "success": "Lignes mises à jour (mock)."
+    },
+    "metadata": {
+      "title": "Mettre à jour la commande",
+      "statusLabel": "Statut",
+      "warehouseLabel": "Entrepôt de retrait",
+      "paymentSwitch": "Commande réglée",
+      "paymentMethodLabel": "Méthode de paiement",
+      "paymentRefLabel": "Référence",
+      "submit": "Enregistrer",
+      "cancel": "Annuler",
+      "validation": {
+        "warehouseRequired": "Sélectionner un entrepôt.",
+        "paymentMethodRequired": "Choisir une méthode lorsque la commande est payée."
+      },
+      "success": "Commande mise à jour (mock)."
+    }
+  },
+  "appointments": {
+    "title": "Rendez-vous",
+    "subtitle": "Planification mockée conforme à POST /appointments et PATCH /appointments/{id} (cf. doc/endpoints.md).",
+    "cta": {
+      "back": "Retour au tableau de bord",
+      "new": "Planifier un rendez-vous",
+      "refresh": "Rafraîchir",
+      "edit": "Éditer"
+    },
+    "table": {
+      "headers": {
+        "type": "Type",
+        "warehouse": "Entrepôt",
+        "link": "Lien",
+        "datetime": "Date & heure",
+        "status": "Statut",
+        "actions": "Actions"
+      }
+    },
+    "typeOptions": {
+      "SUPPLY_PICKUP": "Retrait approvisionnement",
+      "TRUCK_PICKUP": "Retrait camion"
+    },
+    "statusOptions": {
+      "SCHEDULED": "Planifié",
+      "COMPLETED": "Réalisé",
+      "CANCELLED": "Annulé"
+    },
+    "messages": {
+      "empty": "Aucun rendez-vous pour l’instant.",
+      "created": "Rendez-vous créé (mock).",
+      "updated": "Rendez-vous mis à jour (mock)."
+    },
+    "create": {
+      "title": "Planifier un rendez-vous",
+      "typeLabel": "Type",
+      "warehouseLabel": "Entrepôt",
+      "warehousePlaceholder": "Choisir un entrepôt",
+      "supplyOrderLabel": "Commande d’approvisionnement",
+      "supplyOrderPlaceholder": "Choisir une commande",
+      "truckLabel": "Camion",
+      "truckPlaceholder": "Choisir un camion",
+      "datetimeLabel": "Date & heure",
+      "submit": "Créer",
+      "cancel": "Annuler",
+      "validation": {
+        "typeRequired": "Sélectionner un type.",
+        "warehouseRequired": "Sélectionner un entrepôt.",
+        "datetimeRequired": "Renseigner la date et l’heure.",
+        "supplyOrderRequired": "Choisir une commande pour ce retrait.",
+        "truckRequired": "Choisir un camion pour ce retrait."
+      }
+    },
+    "edit": {
+      "title": "Modifier le rendez-vous",
+      "datetimeLabel": "Date & heure",
+      "statusLabel": "Statut",
+      "submit": "Enregistrer",
+      "cancel": "Annuler"
+    }
+  }
+}
