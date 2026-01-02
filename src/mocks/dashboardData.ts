@@ -414,6 +414,13 @@ export const mockTruckIncidents: Incident[] = [
   },
 ];
 
+export const mockIncidentById: Record<number, Incident> = mockTruckIncidents.reduce((acc, incident) => {
+  acc[incident.id] = incident;
+  return acc;
+}, {} as Record<number, Incident>);
+
+export const mockFocusedIncidentId: number | null = mockTruckIncidents.length > 0 ? mockTruckIncidents[0].id : null;
+
 export const mockTruckMaintenanceRecords: MaintenanceRecord[] = [
   {
     id: 7801,

@@ -492,6 +492,39 @@
       "refresh": "Truck data refreshed (mock)."
     }
   },
+  "incidentDetail": {
+    "title": "Incident detail",
+    "subtitle": "Mirror GET /incidents/{incidentId} and link it with truck data from GET /trucks/me.",
+    "cta": {
+      "back": "Back to truck",
+      "refresh": "Refresh",
+      "openTruck": "View truck"
+    },
+    "incident": {
+      "description": "Description",
+      "status": "Status",
+      "severity": "Severity",
+      "createdAt": "Created",
+      "resolvedAt": "Resolved",
+      "lastUpdate": "Last update"
+    },
+    "truck": {
+      "title": "Related truck",
+      "plate": "Plate number",
+      "status": "Status",
+      "warehouse": "Warehouse"
+    },
+    "timeline": {
+      "title": "Timeline",
+      "created": "Incident opened",
+      "resolved": "Incident resolved",
+      "pending": "Pending resolution"
+    },
+    "messages": {
+      "missing": "Incident not found (mock).",
+      "refresh": "Incident data refreshed (mock)."
+    }
+  },
   "reports": {
     "title": "Analytics reports",
     "subtitle": "Trigger POST /reports with ReportRequest and follow statuses via GET /reports/{reportId}.",
@@ -567,9 +600,12 @@
       "email": "Email can only be changed by support.",
       "updated": "Changes saved (mock)."
     },
+    "actions": {
+      "viewDetail": "View detail"
+    },
     "cta": {
-      "save": "Save",
-      "back": "Back to dashboard"
+      "back": "Back",
+      "save": "Save changes"
     }
   },
   "franchiseTerms": {

@@ -450,10 +450,14 @@
           "severity": "Gravité",
           "status": "Statut",
           "createdAt": "Créé le",
-          "resolvedAt": "Résolu le"
+          "resolvedAt": "Résolu le",
+          "actions": "Actions"
         },
         "empty": "Aucun incident déclaré."
       }
+    },
+    "actions": {
+      "viewDetail": "Voir le détail"
     },
     "maintenance": {
       "title": "Historique maintenance",
@@ -490,6 +494,39 @@
     "messages": {
       "incidentCreated": "Incident enregistré (mock).",
       "refresh": "Données camion rafraîchies (mock)."
+    }
+  },
+  "incidentDetail": {
+    "title": "Suivi détaillé d'un incident",
+    "subtitle": "Reproduis GET /incidents/{incidentId} et rattache l'incident au camion obtenu via GET /trucks/me.",
+    "cta": {
+      "back": "Retour camion",
+      "refresh": "Rafraîchir",
+      "openTruck": "Voir le camion"
+    },
+    "incident": {
+      "description": "Description",
+      "status": "Statut",
+      "severity": "Sévérité",
+      "createdAt": "Ouverture",
+      "resolvedAt": "Clôture",
+      "lastUpdate": "Dernière mise à jour"
+    },
+    "truck": {
+      "title": "Camion concerné",
+      "plate": "Immatriculation",
+      "status": "Statut",
+      "warehouse": "Entrepôt"
+    },
+    "timeline": {
+      "title": "Frise",
+      "created": "Incident ouvert",
+      "resolved": "Incident résolu",
+      "pending": "Résolution en attente"
+    },
+    "messages": {
+      "missing": "Incident introuvable (mock).",
+      "refresh": "Incident rafraîchi (mock)."
     }
   },
   "reports": {

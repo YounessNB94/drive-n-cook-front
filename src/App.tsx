@@ -15,6 +15,8 @@ import MenuPage from './pages/Menu/MenuPage';
 import CustomerOrdersPage from './pages/CustomerOrders/CustomerOrdersPage';
 import LoyaltyCardsPage from './pages/LoyaltyCards/LoyaltyCardsPage';
 import TruckMaintenancePage from './pages/Trucks/TruckMaintenancePage';
+import IncidentDetailPage from './pages/Incidents/IncidentDetailPage';
+import { mockFocusedIncidentId } from './mocks/dashboardData';
 import Header from './components/layout/Header';
 import theme from './theme';
 import './App.css';
@@ -34,11 +36,13 @@ type AppView =
   | 'menu'
   | 'customerOrders'
   | 'loyaltyCards'
-  | 'truck';
+  | 'truck'
+  | 'incidentDetail';
 
 const App = (): React.ReactElement => {
   const [isAuthenticated, setIsAuthenticated] = React.useState(false);
   const [view, setView] = React.useState<AppView>('landing');
+  const [selectedIncidentId, setSelectedIncidentId] = React.useState<number | null>(mockFocusedIncidentId);
 
   const handleLogin = (): void => {
     setIsAuthenticated(true);
@@ -102,6 +106,11 @@ const App = (): React.ReactElement => {
     setView('truck');
   };
 
+  const handleOpenIncidentDetail = (incidentId: number): void => {
+    setSelectedIncidentId(incidentId);
+    setView('incidentDetail');
+  };
+
   const handleBackToDashboard = (): void => {
     setView('dashboard');
   };
@@ -133,7 +142,15 @@ const App = (): React.ReactElement => {
     } else if (view === 'loyaltyCards') {
       content = <LoyaltyCardsPage onBack={handleBackToDashboard} />;
     } else if (view === 'truck') {
-      content = <TruckMaintenancePage onBack={handleBackToDashboard} />;
+      content = <TruckMaintenancePage onBack={handleBackToDashboard} onOpenIncidentDetail={handleOpenIncidentDetail} />;
+    } else if (view === 'incidentDetail') {
+      content = (
+        <IncidentDetailPage
+          incidentId={selectedIncidentId}
+          onBack={handleNavigateToTruck}
+          onOpenTruck={handleNavigateToTruck}
+        />
+      );
     } else {
       content = (
         <DashboardPage

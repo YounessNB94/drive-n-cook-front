@@ -35,6 +35,7 @@ import {
 
 interface TruckMaintenancePageProps {
   onBack: () => void;
+  onOpenIncidentDetail: (incidentId: number) => void;
 }
 
 const severityOptions: IncidentSeverity[] = ['LOW', 'MEDIUM', 'HIGH'];
@@ -57,7 +58,7 @@ const truckStatusColorMap: Record<TruckStatus, 'default' | 'success' | 'warning'
   IN_REPAIR: 'error',
 };
 
-const TruckMaintenancePage = ({ onBack }: TruckMaintenancePageProps): React.ReactElement => {
+const TruckMaintenancePage = ({ onBack, onOpenIncidentDetail }: TruckMaintenancePageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
 
@@ -261,6 +262,7 @@ const TruckMaintenancePage = ({ onBack }: TruckMaintenancePageProps): React.Reac
                         <TableCell>{t('truck.incidents.table.headers.status')}</TableCell>
                         <TableCell>{t('truck.incidents.table.headers.createdAt')}</TableCell>
                         <TableCell>{t('truck.incidents.table.headers.resolvedAt')}</TableCell>
+                        <TableCell>{t('truck.incidents.table.headers.actions')}</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
@@ -287,6 +289,15 @@ const TruckMaintenancePage = ({ onBack }: TruckMaintenancePageProps): React.Reac
                           </TableCell>
                           <TableCell>{formatDate(incident.createdAt)}</TableCell>
                           <TableCell>{incident.resolvedAt ? formatDate(incident.resolvedAt) : '—'}</TableCell>
+                          <TableCell>
+                            <Button
+                              variant="text"
+                              size="small"
+                              onClick={() => onOpenIncidentDetail(incident.id)}
+                            >
+                              {t('truck.actions.viewDetail')}
+                            </Button>
+                          </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
