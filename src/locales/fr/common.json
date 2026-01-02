@@ -23,8 +23,6 @@
       "badge": "Franchise food-truck responsable",
       "title": "Driv’n Cook",
       "subtitle": "Rejoins la flotte gastronomique qui combine sourcing responsable, design travaillé et coaching business quotidien.",
-      "primaryCta": "Recevoir le dossier",
-      "secondaryCta": "Parler à un conseiller",
       "highlights": [
         { "label": "15 ans d'expertise food-truck", "icon": "experience" },
         { "label": "Support national", "icon": "network" },
@@ -40,23 +38,36 @@
         ]
       }
     },
-    "pillars": [
-      {
-        "title": "Marque premium",
-        "description": "Identité élégante, recettes signature et storytelling pour se démarquer.",
-        "icon": "menu"
-      },
-      {
-        "title": "Coaching quotidien",
-        "description": "Coaching opérationnel, suivi des ventes et merchandising pour une croissance durable.",
-        "icon": "insights"
-      },
-      {
-        "title": "Supply vert",
-        "description": "Entrepôts partenaires, ingrédients sourcés et packaging responsable.",
-        "icon": "forest"
-      }
-    ],
+    "presentation": {
+      "title": "Qui sommes-nous ?",
+      "description": "Driv'n Cook rassemble des food-trucks gastronomiques qui partagent un même socle d'outils. Chaque franchisé reste autonome tout en s'appuyant sur la plateforme détaillée dans /doc.",
+      "bullets": [
+        "Coaching opérationnel et financier guidé par les données",
+        "Identité premium prête pour les événements locaux",
+        "Partenaires logistiques pour sécuriser l'approvisionnement toute l'année"
+      ]
+    },
+    "purpose": {
+      "title": "À quoi ça sert ?",
+      "subtitle": "Nos piliers répondent aux questions clés avant de lancer un camion.",
+      "items": [
+        {
+          "title": "Clarté marque & menu",
+          "description": "Recettes signature, positionnement prix et templates de campagne pour exister dans chaque ville.",
+          "icon": "menu"
+        },
+        {
+          "title": "Pilotage quotidien",
+          "description": "Tableaux de bord et alertes sur candidatures, supply, ventes et incidents pour savoir quoi faire ensuite.",
+          "icon": "insights"
+        },
+        {
+          "title": "Supply responsable",
+          "description": "Entrepôts sourcés par le siège, packaging éco et tarifs négociés.",
+          "icon": "forest"
+        }
+      ]
+    },
     "conditions": {
       "title": "Conditions clés",
       "subtitle": "Nous privilégions les profils passionnés prêts à créer du lien local.",
@@ -67,8 +78,7 @@
         "Zone d’exclusivité définie pour protéger ton territoire et faciliter les partenariats locaux."
       ],
       "meetingTitle": "Rencontre personnalisée",
-      "meetingDescription": "Nous organisons des sessions découvertes chaque semaine pour présenter la feuille de route, les projections financières et répondre aux questions.",
-      "meetingCta": "Réserver un créneau"
+      "meetingDescription": "Nous organisons des sessions découvertes chaque semaine pour présenter la feuille de route, les projections financières et répondre aux questions."
     },
     "steps": {
       "title": "Comment on t’accompagne",
@@ -90,6 +100,8 @@
       ]
     },
     "testimonials": {
+      "title": "Ce que disent les franchisés",
+      "subtitle": "Extrait des retours terrain sur la plateforme Driv'n Cook.",
       "items": [
         {
           "name": "Sarah, Paris",
@@ -101,11 +113,11 @@
         }
       ]
     },
-    "finalCta": {
-      "title": "Prêt à faire vibrer ta ville ?",
-      "description": "Contacte-nous pour recevoir la projection financière, l’accompagnement marketing, le calendrier logistique et les retours des franchisés.",
-      "primary": "Télécharger le guide",
-      "secondary": "Visiter un camion"
+    "closing": {
+      "title": "Prêt à vous lancer avec Driv'n Cook ?",
+      "description": "Parcourez la documentation, validez votre zone et votre business plan. Dès que l'authentification sera ouverte, vous pourrez demander un accès complet depuis ce portail.",
+      "cta": "Créer mon compte",
+      "helper": "Flux d'authentification en cours de préparation."
     }
   },
   "dashboard": {

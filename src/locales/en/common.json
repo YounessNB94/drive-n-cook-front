@@ -23,8 +23,6 @@
       "badge": "Organic food-truck franchise",
       "title": "Driv’n Cook",
       "subtitle": "Join the gastronomic truck fleet that blends responsible sourcing, sleek design, and daily business coaching. You keep control of your pace, we provide the structure.",
-      "primaryCta": "Get the info pack",
-      "secondaryCta": "Talk to an advisor",
       "highlights": [
         { "label": "15 years of food-truck expertise", "icon": "experience" },
         { "label": "Nationwide support", "icon": "network" },
@@ -40,23 +38,36 @@
         ]
       }
     },
-    "pillars": [
-      {
-        "title": "Premium brand",
-        "description": "Elegant visual identity, signature recipes, and storytelling to stand out in every city.",
-        "icon": "menu"
-      },
-      {
-        "title": "Daily coaching",
-        "description": "Operational coaching, sales monitoring, and merchandising tips to grow sustainable revenue.",
-        "icon": "insights"
-      },
-      {
-        "title": "Green supply chain",
-        "description": "Partner warehouses, curated ingredients, and eco-friendly packaging.",
-        "icon": "forest"
-      }
-    ],
+    "presentation": {
+      "title": "Who we are",
+      "description": "Driv'n Cook is a curated network of gourmet trucks. Franchisees operate independently while relying on a common operating system inspired by the Quarkus endpoints described in /doc.",
+      "bullets": [
+        "Operations and financial coaching informed by daily data",
+        "Premium brand assets ready for local events",
+        "Logistics partners to secure fresh ingredients year-round"
+      ]
+    },
+    "purpose": {
+      "title": "What the platform solves",
+      "subtitle": "Each pillar matches a question every franchisee asks before launching.",
+      "items": [
+        {
+          "title": "Brand & menu clarity",
+          "description": "Signature recipes, pricing guidance, and campaign templates to introduce the truck in any city.",
+          "icon": "menu"
+        },
+        {
+          "title": "Daily steering",
+          "description": "Dashboards and alerts covering applications, supply, sales, and incidents so you always know the next action.",
+          "icon": "insights"
+        },
+        {
+          "title": "Responsible supply",
+          "description": "Warehouses curated by the HQ team with eco-friendly packaging and negotiated prices.",
+          "icon": "forest"
+        }
+      ]
+    },
     "conditions": {
       "title": "Key conditions",
       "subtitle": "We look for passionate profiles ready to live the street-food scene in a premium way and create strong local bonds.",
@@ -67,8 +78,7 @@
         "Exclusive territory to protect your area and secure local partnerships."
       ],
       "meetingTitle": "Personalized meeting",
-      "meetingDescription": "Weekly discovery sessions to present the roadmap, financial outlook, and answer every question.",
-      "meetingCta": "Book a slot"
+      "meetingDescription": "Weekly discovery sessions to present the roadmap, financial outlook, and answer every question."
     },
     "steps": {
       "title": "How we support you",
@@ -90,6 +100,8 @@
       ]
     },
     "testimonials": {
+      "title": "What franchisees say",
+      "subtitle": "A glimpse of how the Driv’n Cook platform supports daily operations.",
       "items": [
         {
           "name": "Sarah, Paris",
@@ -101,11 +113,11 @@
         }
       ]
     },
-    "finalCta": {
-      "title": "Ready to energize your city?",
-      "description": "Get the full playbook: financial forecast, marketing support, logistics timeline, and franchisee feedback.",
-      "primary": "Download the guide",
-      "secondary": "Visit a truck"
+    "closing": {
+      "title": "Ready to launch with Driv’n Cook?",
+      "description": "Review the documentation, align your roadmap, and confirm your territory. Once authentication ships, you can request full access directly from this portal.",
+      "cta": "Create my account",
+      "helper": "Account creation flow coming soon."
     }
   },
   "dashboard": {

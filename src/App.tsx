@@ -245,7 +245,7 @@ const App = (): React.ReactElement => {
         onLogin={handleLogin}
         onLogout={handleLogout}
         onNavigateHome={isAuthenticated ? handleBackToDashboard : undefined}
-        onNavigateLanding={isAuthenticated ? handleNavigateToLandingPage : undefined}
+        onNavigateLanding={handleNavigateToLandingPage}
       />
       <Box component="main">{content}</Box>
     </ThemeProvider>

@@ -21,7 +21,7 @@ import logo from '../../assets/images/LogoDNC.svg';
 
 const navLinks: Array<{ key: string; href: string }> = [
   { key: 'navigation.home', href: '#hero' },
-  { key: 'navigation.advantages', href: '#advantages' },
+  { key: 'navigation.advantages', href: '#purpose' },
   { key: 'navigation.roadmap', href: '#roadmap' },
   { key: 'navigation.docs', href: '#docs' },
 ];
