@@ -30,6 +30,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import PageHeader from '../../components/common/PageHeader';
 import {
   FranchiseApplication,
   FranchiseApplicationPatch,
@@ -197,30 +198,22 @@ const FranchiseApplicationsPage = ({ onBack }: FranchiseApplicationsPageProps): 
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
-        <Stack spacing={1} mb={4}>
-          <Typography variant="h4">{t('franchiseApplications.title')}</Typography>
-          <Typography variant="body1" color="text.secondary">
-            {t('franchiseApplications.subtitle')}
-          </Typography>
-        </Stack>
-
-        <Grid container spacing={2} mb={3}>
-          <Grid item>
-            <Button variant="contained" color="primary" onClick={handleOpenCreateDialog}>
-              {t('franchiseApplications.cta.new')}
-            </Button>
-          </Grid>
-          <Grid item>
-            <Button variant="outlined" color="primary" onClick={handleRefresh}>
-              {t('franchiseApplications.cta.refresh')}
-            </Button>
-          </Grid>
-          <Grid item>
-            <Button variant="text" color="secondary" onClick={onBack}>
-              {t('franchiseTerms.cta.dashboard')}
-            </Button>
-          </Grid>
-        </Grid>
+        <PageHeader
+          title={t('franchiseApplications.title')}
+          subtitle={t('franchiseApplications.subtitle')}
+          backLabel={t('franchiseTerms.cta.dashboard')}
+          onBack={onBack}
+          actions={
+            <Stack direction="row" spacing={1}>
+              <Button variant="contained" color="primary" onClick={handleOpenCreateDialog}>
+                {t('franchiseApplications.cta.new')}
+              </Button>
+              <Button variant="outlined" color="primary" onClick={handleRefresh}>
+                {t('franchiseApplications.cta.refresh')}
+              </Button>
+            </Stack>
+          }
+        />
 
         <Card>
           <CardContent>

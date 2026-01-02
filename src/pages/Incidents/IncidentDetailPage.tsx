@@ -14,18 +14,11 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import {
-  Incident,
-  IncidentSeverity,
-  IncidentStatus,
-  Truck,
-  TruckStatus,
-  mockIncidentById,
-  mockTrucks,
-} from '../../mocks/dashboardData';
+import { Incident, IncidentSeverity, IncidentStatus, Truck, TruckStatus } from '../../mocks/dashboardData';
 
 interface IncidentDetailPageProps {
-  incidentId: number | null;
+  incident?: Incident | null;
+  truck?: Truck;
   onBack: () => void;
   onOpenTruck: () => void;
 }
@@ -48,12 +41,9 @@ const truckStatusColorMap: Record<TruckStatus, 'default' | 'success' | 'warning'
   IN_REPAIR: 'error',
 };
 
-const IncidentDetailPage = ({ incidentId, onBack, onOpenTruck }: IncidentDetailPageProps): React.ReactElement => {
+const IncidentDetailPage = ({ incident, truck, onBack, onOpenTruck }: IncidentDetailPageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
-
-  const incident: Incident | undefined = incidentId ? mockIncidentById[incidentId] : undefined;
-  const relatedTruck: Truck | undefined = incident ? mockTrucks.find((truck) => truck.id === incident.truckId) : undefined;
 
   const [snackbar, setSnackbar] = React.useState<{ open: boolean; message: string }>({ open: false, message: '' });
 
@@ -188,22 +178,22 @@ const IncidentDetailPage = ({ incidentId, onBack, onOpenTruck }: IncidentDetailP
             <Card>
               <CardHeader title={t('incidentDetail.truck.title')} />
               <CardContent>
-                {relatedTruck ? (
+                {truck ? (
                   <Stack spacing={1.5}>
-                    <Typography variant="h6">{relatedTruck.name}</Typography>
+                    <Typography variant="h6">{truck.name}</Typography>
                     <Stack direction="row" spacing={1} alignItems="center">
                       <Typography variant="body2" color="text.secondary">
                         {t('incidentDetail.truck.plate')}
                       </Typography>
-                      <Typography variant="body1">{relatedTruck.plateNumber}</Typography>
+                      <Typography variant="body1">{truck.plateNumber}</Typography>
                     </Stack>
                     <Stack direction="row" spacing={1} alignItems="center">
                       <Typography variant="body2" color="text.secondary">
                         {t('incidentDetail.truck.status')}
                       </Typography>
                       <Chip
-                        label={t(`truck.statuses.truck.${relatedTruck.status ?? 'ASSIGNED'}`)}
-                        color={truckStatusColorMap[(relatedTruck.status ?? 'ASSIGNED') as TruckStatus]}
+                        label={t(`truck.statuses.truck.${truck.status ?? 'ASSIGNED'}`)}
+                        color={truckStatusColorMap[(truck.status ?? 'ASSIGNED') as TruckStatus]}
                         size="small"
                       />
                     </Stack>
@@ -211,11 +201,11 @@ const IncidentDetailPage = ({ incidentId, onBack, onOpenTruck }: IncidentDetailP
                       <Typography variant="body2" color="text.secondary">
                         {t('incidentDetail.truck.warehouse')}
                       </Typography>
-                      <Typography variant="body1">{relatedTruck.currentWarehouseName ?? '—'}</Typography>
+                      <Typography variant="body1">{truck.currentWarehouseName ?? '—'}</Typography>
                     </Stack>
                   </Stack>
                 ) : (
-                  <Alert severity="info">{t('incidentDetail.messages.missing')}</Alert>
+                  <Alert severity="info">{t('incidentDetail.messages.truckMissing')}</Alert>
                 )}
               </CardContent>
             </Card>
@@ -228,7 +218,7 @@ const IncidentDetailPage = ({ incidentId, onBack, onOpenTruck }: IncidentDetailP
               <CardHeader title={t('incidentDetail.timeline.title')} />
               <CardContent>
                 {timelineEntries.length === 0 ? (
-                  <Alert severity="info">{t('incidentDetail.messages.missing')}</Alert>
+                  <Alert severity="info">{t('incidentDetail.messages.timelineEmpty')}</Alert>
                 ) : (
                   <Stack spacing={2}>
                     {timelineEntries.map((entry) => (

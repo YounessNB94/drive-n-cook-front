@@ -1,11 +1,11 @@
 import React from 'react';
 import {
   Box,
-  Button,
   Card,
   CardContent,
   Container,
   Grid,
+  Button,
   Table,
   TableBody,
   TableCell,
@@ -21,6 +21,7 @@ import {
   mockInventoryByWarehouse,
   mockWarehouses,
 } from '../../mocks/dashboardData';
+import PageHeader from '../../components/common/PageHeader';
 
 interface WarehousesPageProps {
   onBack: () => void;
@@ -44,19 +45,12 @@ const WarehousesPage = ({ onBack }: WarehousesPageProps): React.ReactElement => 
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
-        <Grid container spacing={3} mb={3} alignItems="center">
-          <Grid item xs>
-            <Typography variant="h4">{t('warehouses.title')}</Typography>
-            <Typography variant="body1" color="text.secondary">
-              {t('warehouses.subtitle')}
-            </Typography>
-          </Grid>
-          <Grid item>
-            <Button variant="text" color="secondary" onClick={onBack}>
-              {t('warehouses.cta.back')}
-            </Button>
-          </Grid>
-        </Grid>
+        <PageHeader
+          title={t('warehouses.title')}
+          subtitle={t('warehouses.subtitle')}
+          backLabel={t('warehouses.cta.back')}
+          onBack={onBack}
+        />
 
         <Grid container spacing={3}>
           <Grid item xs={12} md={6}>

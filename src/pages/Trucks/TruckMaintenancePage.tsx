@@ -21,6 +21,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import PageHeader from '../../components/common/PageHeader';
 import {
   Incident,
   IncidentSeverity,
@@ -28,14 +29,15 @@ import {
   MaintenanceRecord,
   Truck,
   TruckStatus,
-  mockTruckIncidents,
   mockTruckMaintenanceRecords,
-  mockTrucks,
 } from '../../mocks/dashboardData';
 
 interface TruckMaintenancePageProps {
+  truck?: Truck;
+  incidents: Incident[];
   onBack: () => void;
   onOpenIncidentDetail: (incidentId: number) => void;
+  onCreateIncident: (payload: { description: string; severity: IncidentSeverity }) => Incident | null;
 }
 
 const severityOptions: IncidentSeverity[] = ['LOW', 'MEDIUM', 'HIGH'];
@@ -58,12 +60,16 @@ const truckStatusColorMap: Record<TruckStatus, 'default' | 'success' | 'warning'
   IN_REPAIR: 'error',
 };
 
-const TruckMaintenancePage = ({ onBack, onOpenIncidentDetail }: TruckMaintenancePageProps): React.ReactElement => {
+const TruckMaintenancePage = ({
+  truck,
+  incidents,
+  onBack,
+  onOpenIncidentDetail,
+  onCreateIncident,
+}: TruckMaintenancePageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
 
-  const assignedTruck: Truck | undefined = mockTrucks[0];
-  const [incidents, setIncidents] = React.useState<Incident[]>(mockTruckIncidents);
   const [description, setDescription] = React.useState('');
   const [severity, setSeverity] = React.useState<IncidentSeverity | ''>('');
   const [descriptionError, setDescriptionError] = React.useState('');
@@ -74,13 +80,13 @@ const TruckMaintenancePage = ({ onBack, onOpenIncidentDetail }: TruckMaintenance
   });
 
   const maintenanceRecords = React.useMemo(() => {
-    if (!assignedTruck) {
+    if (!truck) {
       return [] as MaintenanceRecord[];
     }
     return [...mockTruckMaintenanceRecords]
-      .filter((record) => record.truckId === assignedTruck.id)
+      .filter((record) => record.truckId === truck.id)
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }, [assignedTruck]);
+  }, [truck]);
 
   const formatDate = (value: string | undefined): string => {
     if (!value) {
@@ -116,26 +122,22 @@ const TruckMaintenancePage = ({ onBack, onOpenIncidentDetail }: TruckMaintenance
       setSeverityError('');
     }
 
-    if (hasError || !assignedTruck) {
+    if (hasError || !truck) {
       return;
     }
 
-    const newIncident: Incident = {
-      id: Date.now(),
-      truckId: assignedTruck.id,
-      description: trimmed,
-      severity: severity as IncidentSeverity,
-      status: 'OPEN',
-      createdAt: new Date().toISOString(),
-    };
+    const createdIncident = onCreateIncident({ description: trimmed, severity: severity as IncidentSeverity });
 
-    setIncidents((prev) => [newIncident, ...prev]);
+    if (!createdIncident) {
+      return;
+    }
+
     setDescription('');
     setSeverity('');
     setSnackbar({ open: true, message: t('truck.messages.incidentCreated') });
   };
 
-  if (!assignedTruck) {
+  if (!truck) {
     return (
       <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
         <Container maxWidth="lg">
@@ -154,20 +156,17 @@ const TruckMaintenancePage = ({ onBack, onOpenIncidentDetail }: TruckMaintenance
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
-        <Stack spacing={1} mb={4}>
-          <Typography variant="h4">{t('truck.title')}</Typography>
-          <Typography variant="body1" color="text.secondary">
-            {t('truck.subtitle')}
-          </Typography>
-          <Stack direction="row" spacing={2} mt={2} flexWrap="wrap">
-            <Button variant="text" onClick={onBack}>
-              {t('truck.cta.back')}
-            </Button>
+        <PageHeader
+          title={t('truck.title')}
+          subtitle={t('truck.subtitle')}
+          backLabel={t('truck.cta.back')}
+          onBack={onBack}
+          actions={
             <Button variant="outlined" color="secondary" onClick={handleRefresh}>
               {t('truck.cta.refresh')}
             </Button>
-          </Stack>
-        </Stack>
+          }
+        />
 
         <Grid container spacing={3} mb={3}>
           <Grid item xs={12} md={4}>
@@ -175,20 +174,20 @@ const TruckMaintenancePage = ({ onBack, onOpenIncidentDetail }: TruckMaintenance
               <CardHeader title={t('truck.truckInfo.title')} subheader={t('truck.truckInfo.helper')} />
               <CardContent>
                 <Stack spacing={1.5}>
-                  <Typography variant="h6">{assignedTruck.name}</Typography>
+                  <Typography variant="h6">{truck.name}</Typography>
                   <Stack direction="row" spacing={1} alignItems="center">
                     <Typography variant="body2" color="text.secondary">
                       {t('truck.truckInfo.plate')}
                     </Typography>
-                    <Typography variant="body1">{assignedTruck.plateNumber}</Typography>
+                    <Typography variant="body1">{truck.plateNumber}</Typography>
                   </Stack>
                   <Stack direction="row" spacing={1} alignItems="center">
                     <Typography variant="body2" color="text.secondary">
                       {t('truck.truckInfo.status')}
                     </Typography>
                     <Chip
-                      label={t(`truck.statuses.truck.${assignedTruck.status ?? 'ASSIGNED'}`)}
-                      color={truckStatusColorMap[(assignedTruck.status ?? 'ASSIGNED') as TruckStatus]}
+                      label={t(`truck.statuses.truck.${truck.status ?? 'ASSIGNED'}`)}
+                      color={truckStatusColorMap[(truck.status ?? 'ASSIGNED') as TruckStatus]}
                     />
                   </Stack>
                   <Stack spacing={0.5}>
@@ -196,7 +195,7 @@ const TruckMaintenancePage = ({ onBack, onOpenIncidentDetail }: TruckMaintenance
                       {t('truck.truckInfo.warehouse')}
                     </Typography>
                     <Typography variant="body1">
-                      {assignedTruck.currentWarehouseName ?? t('truck.truckInfo.warehouseUnknown')}
+                      {truck.currentWarehouseName ?? t('truck.truckInfo.warehouseUnknown')}
                     </Typography>
                   </Stack>
                 </Stack>

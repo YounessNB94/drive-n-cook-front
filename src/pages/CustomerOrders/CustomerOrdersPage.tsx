@@ -27,6 +27,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import PageHeader from '../../components/common/PageHeader';
 import {
   CustomerOrder,
   CustomerOrderItem,
@@ -303,20 +304,17 @@ const CustomerOrdersPage = ({ onBack }: CustomerOrdersPageProps): React.ReactEle
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
-        <Stack spacing={1} mb={4}>
-          <Typography variant="h4">{t('customerOrders.title')}</Typography>
-          <Typography variant="body1" color="text.secondary">
-            {t('customerOrders.subtitle')}
-          </Typography>
-          <Stack direction="row" spacing={2} mt={2} flexWrap="wrap">
-            <Button variant="text" onClick={onBack}>
-              {t('customerOrders.cta.back')}
-            </Button>
+        <PageHeader
+          title={t('customerOrders.title')}
+          subtitle={t('customerOrders.subtitle')}
+          backLabel={t('customerOrders.cta.back')}
+          onBack={onBack}
+          actions={
             <Button variant="outlined" color="secondary" onClick={handleRefresh}>
               {t('customerOrders.cta.refresh')}
             </Button>
-          </Stack>
-        </Stack>
+          }
+        />
 
         <Grid container spacing={3} mb={3}>
           <Grid item xs={12} md={6}>

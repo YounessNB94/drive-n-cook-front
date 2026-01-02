@@ -20,6 +20,7 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { LoyaltyCard, mockLoyaltyCards } from '../../mocks/dashboardData';
+import PageHeader from '../../components/common/PageHeader';
 
 interface LoyaltyCardsPageProps {
   onBack: () => void;
@@ -109,20 +110,17 @@ const LoyaltyCardsPage = ({ onBack }: LoyaltyCardsPageProps): React.ReactElement
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
-        <Stack spacing={1} mb={4}>
-          <Typography variant="h4">{t('loyaltyCards.title')}</Typography>
-          <Typography variant="body1" color="text.secondary">
-            {t('loyaltyCards.subtitle')}
-          </Typography>
-          <Stack direction="row" spacing={2} mt={2} flexWrap="wrap">
-            <Button variant="text" onClick={onBack}>
-              {t('loyaltyCards.cta.back')}
-            </Button>
+        <PageHeader
+          title={t('loyaltyCards.title')}
+          subtitle={t('loyaltyCards.subtitle')}
+          backLabel={t('loyaltyCards.cta.back')}
+          onBack={onBack}
+          actions={
             <Button variant="outlined" color="secondary" onClick={handleRefresh}>
               {t('loyaltyCards.cta.refresh')}
             </Button>
-          </Stack>
-        </Stack>
+          }
+        />
 
         <Grid container spacing={3} mb={3}>
           <Grid item xs={12} md={6}>

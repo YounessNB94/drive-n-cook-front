@@ -15,6 +15,7 @@
     "signup": "Inscription",
     "logout": "Déconnexion",
     "menu": "Menu",
+    "dashboard": "Tableau de bord",
     "language": "Langue"
   },
   "landing": {
@@ -526,7 +527,9 @@
     },
     "messages": {
       "missing": "Incident introuvable (mock).",
-      "refresh": "Incident rafraîchi (mock)."
+      "refresh": "Incident rafraîchi (mock).",
+      "truckMissing": "Camion rattaché introuvable (mock).",
+      "timelineEmpty": "Aucun événement enregistré pour cet incident."
     }
   },
   "reports": {

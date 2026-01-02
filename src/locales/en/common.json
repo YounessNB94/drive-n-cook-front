@@ -15,6 +15,7 @@
     "signup": "Sign up",
     "logout": "Log out",
     "menu": "Menu",
+    "dashboard": "Dashboard",
     "language": "Language"
   },
   "landing": {
@@ -522,7 +523,9 @@
     },
     "messages": {
       "missing": "Incident not found (mock).",
-      "refresh": "Incident data refreshed (mock)."
+      "refresh": "Incident data refreshed (mock).",
+      "truckMissing": "Related truck not available (mock).",
+      "timelineEmpty": "No events recorded for this incident."
     }
   },
   "reports": {

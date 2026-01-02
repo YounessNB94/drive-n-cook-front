@@ -16,7 +16,13 @@ import CustomerOrdersPage from './pages/CustomerOrders/CustomerOrdersPage';
 import LoyaltyCardsPage from './pages/LoyaltyCards/LoyaltyCardsPage';
 import TruckMaintenancePage from './pages/Trucks/TruckMaintenancePage';
 import IncidentDetailPage from './pages/Incidents/IncidentDetailPage';
-import { mockFocusedIncidentId } from './mocks/dashboardData';
+import {
+  Incident,
+  IncidentSeverity,
+  mockFocusedIncidentId,
+  mockTruckIncidents,
+  mockTrucks,
+} from './mocks/dashboardData';
 import Header from './components/layout/Header';
 import theme from './theme';
 import './App.css';
@@ -43,6 +49,50 @@ const App = (): React.ReactElement => {
   const [isAuthenticated, setIsAuthenticated] = React.useState(false);
   const [view, setView] = React.useState<AppView>('landing');
   const [selectedIncidentId, setSelectedIncidentId] = React.useState<number | null>(mockFocusedIncidentId);
+  const [incidents, setIncidents] = React.useState<Incident[]>(mockTruckIncidents);
+
+  const assignedTruck = mockTrucks[0];
+
+  const filteredIncidents = React.useMemo(() => {
+    if (!assignedTruck) {
+      return [] as Incident[];
+    }
+    return incidents.filter((incident) => incident.truckId === assignedTruck.id);
+  }, [assignedTruck, incidents]);
+
+  const selectedIncident = React.useMemo(() => {
+    if (!selectedIncidentId) {
+      return undefined;
+    }
+    return incidents.find((incident) => incident.id === selectedIncidentId);
+  }, [incidents, selectedIncidentId]);
+
+  const selectedIncidentTruck = React.useMemo(() => {
+    if (!selectedIncident) {
+      return undefined;
+    }
+    return mockTrucks.find((truck) => truck.id === selectedIncident.truckId) ?? assignedTruck;
+  }, [assignedTruck, selectedIncident]);
+
+  const handleCreateIncident = (
+    payload: { description: string; severity: IncidentSeverity },
+  ): Incident | null => {
+    if (!assignedTruck) {
+      return null;
+    }
+
+    const newIncident: Incident = {
+      id: Date.now(),
+      truckId: assignedTruck.id,
+      description: payload.description,
+      severity: payload.severity,
+      status: 'OPEN',
+      createdAt: new Date().toISOString(),
+    };
+
+    setIncidents((previous) => [newIncident, ...previous]);
+    return newIncident;
+  };
 
   const handleLogin = (): void => {
     setIsAuthenticated(true);
@@ -111,13 +161,19 @@ const App = (): React.ReactElement => {
     setView('incidentDetail');
   };
 
+  const handleNavigateToLandingPage = (): void => {
+    setView('landing');
+  };
+
   const handleBackToDashboard = (): void => {
     setView('dashboard');
   };
 
   let content: React.ReactNode = <LandingPage />;
   if (isAuthenticated) {
-    if (view === 'profile') {
+    if (view === 'landing') {
+      content = <LandingPage />;
+    } else if (view === 'profile') {
       content = <ProfilePage onBack={handleBackToDashboard} />;
     } else if (view === 'franchiseTerms') {
       content = <FranchiseTermsPage onBack={handleBackToDashboard} />;
@@ -142,11 +198,20 @@ const App = (): React.ReactElement => {
     } else if (view === 'loyaltyCards') {
       content = <LoyaltyCardsPage onBack={handleBackToDashboard} />;
     } else if (view === 'truck') {
-      content = <TruckMaintenancePage onBack={handleBackToDashboard} onOpenIncidentDetail={handleOpenIncidentDetail} />;
+      content = (
+        <TruckMaintenancePage
+          truck={assignedTruck}
+          incidents={filteredIncidents}
+          onBack={handleBackToDashboard}
+          onOpenIncidentDetail={handleOpenIncidentDetail}
+          onCreateIncident={handleCreateIncident}
+        />
+      );
     } else if (view === 'incidentDetail') {
       content = (
         <IncidentDetailPage
-          incidentId={selectedIncidentId}
+          incident={selectedIncident}
+          truck={selectedIncidentTruck}
           onBack={handleNavigateToTruck}
           onOpenTruck={handleNavigateToTruck}
         />
@@ -175,7 +240,13 @@ const App = (): React.ReactElement => {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Header isAuthenticated={isAuthenticated} onLogin={handleLogin} onLogout={handleLogout} />
+      <Header
+        isAuthenticated={isAuthenticated}
+        onLogin={handleLogin}
+        onLogout={handleLogout}
+        onNavigateHome={isAuthenticated ? handleBackToDashboard : undefined}
+        onNavigateLanding={isAuthenticated ? handleNavigateToLandingPage : undefined}
+      />
       <Box component="main">{content}</Box>
     </ThemeProvider>
   );

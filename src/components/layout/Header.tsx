@@ -30,9 +30,11 @@ interface HeaderProps {
   isAuthenticated: boolean;
   onLogin: () => void;
   onLogout: () => void;
+  onNavigateHome?: () => void;
+  onNavigateLanding?: () => void;
 }
 
-const Header = ({ isAuthenticated, onLogin, onLogout }: HeaderProps): React.ReactElement => {
+const Header = ({ isAuthenticated, onLogin, onLogout, onNavigateHome, onNavigateLanding }: HeaderProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
@@ -58,6 +60,18 @@ const Header = ({ isAuthenticated, onLogin, onLogout }: HeaderProps): React.Reac
     </Stack>
   );
 
+  const handleNavigateDashboard = (): void => {
+    if (onNavigateHome) {
+      onNavigateHome();
+    }
+  };
+
+  const handleNavigateLanding = (): void => {
+    if (onNavigateLanding) {
+      onNavigateLanding();
+    }
+  };
+
   const languageSwitch = (
     <FormControlLabel
       control={
@@ -74,22 +88,22 @@ const Header = ({ isAuthenticated, onLogin, onLogout }: HeaderProps): React.Reac
     />
   );
 
-    const authButtons = isAuthenticated ? (
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
-        <Button variant="contained" color="secondary" onClick={onLogout}>
-          {t('navigation.logout')}
-        </Button>
-      </Stack>
-    ) : (
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
-        <Button variant="text" color="primary" onClick={onLogin}>
-          {t('navigation.login')}
-        </Button>
-        <Button variant="contained" color="secondary" onClick={onLogin}>
-          {t('navigation.signup')}
-        </Button>
-      </Stack>
-    );
+  const authButtons = isAuthenticated ? (
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
+      <Button variant="contained" color="secondary" onClick={onLogout}>
+        {t('navigation.logout')}
+      </Button>
+    </Stack>
+  ) : (
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
+      <Button variant="text" color="primary" onClick={onLogin}>
+        {t('navigation.login')}
+      </Button>
+      <Button variant="contained" color="secondary" onClick={onLogin}>
+        {t('navigation.signup')}
+      </Button>
+    </Stack>
+  );
 
   return (
     <>
@@ -103,7 +117,13 @@ const Header = ({ isAuthenticated, onLogin, onLogout }: HeaderProps): React.Reac
         }}
       >
         <Toolbar sx={{ justifyContent: 'space-between', gap: 2 }}>
-          <Box display="flex" alignItems="center" gap={1.5}>
+          <Box
+            display="flex"
+            alignItems="center"
+            gap={1.5}
+            sx={{ cursor: onNavigateLanding ? 'pointer' : 'default' }}
+            onClick={onNavigateLanding}
+          >
             <Box
               component="img"
               src={logo}
@@ -122,8 +142,18 @@ const Header = ({ isAuthenticated, onLogin, onLogout }: HeaderProps): React.Reac
 
           {isDesktop ? (
             <Stack direction="row" spacing={3} alignItems="center">
-              {renderNavButtons()}
+              {!isAuthenticated && renderNavButtons()}
+              {isAuthenticated && onNavigateLanding && (
+                <Button variant="text" color="primary" onClick={handleNavigateLanding}>
+                  {t('navigation.home')}
+                </Button>
+              )}
               {languageSwitch}
+              {isAuthenticated && onNavigateHome && (
+                <Button variant="outlined" color="primary" onClick={handleNavigateDashboard}>
+                  {t('navigation.dashboard')}
+                </Button>
+              )}
               {authButtons}
             </Stack>
           ) : (
@@ -143,11 +173,40 @@ const Header = ({ isAuthenticated, onLogin, onLogout }: HeaderProps): React.Reac
             </IconButton>
           </Stack>
           <Stack spacing={1.5} mb={3}>
-            {navLinks.map(({ key, href }) => (
-              <Button key={key} href={href} onClick={handleDrawerToggle} sx={{ justifyContent: 'flex-start' }}>
-                {t(key)}
+            {!isAuthenticated &&
+              navLinks.map(({ key, href }) => (
+                <Button key={key} href={href} onClick={handleDrawerToggle} sx={{ justifyContent: 'flex-start' }}>
+                  {t(key)}
+                </Button>
+              ))}
+            {isAuthenticated && onNavigateLanding && (
+              <Button
+                variant="text"
+                color="primary"
+                onClick={() => {
+                  handleNavigateLanding();
+                  handleDrawerToggle();
+                }}
+                sx={{ justifyContent: 'flex-start' }}
+                fullWidth
+              >
+                {t('navigation.home')}
               </Button>
-            ))}
+            )}
+            {isAuthenticated && onNavigateHome && (
+              <Button
+                variant="outlined"
+                color="primary"
+                onClick={() => {
+                  handleNavigateDashboard();
+                  handleDrawerToggle();
+                }}
+                sx={{ justifyContent: 'flex-start' }}
+                fullWidth
+              >
+                {t('navigation.dashboard')}
+              </Button>
+            )}
           </Stack>
           <Divider sx={{ mb: 2 }} />
           {languageSwitch}

@@ -25,6 +25,7 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { RevenuePoint, mockRevenues } from '../../mocks/dashboardData';
+import PageHeader from '../../components/common/PageHeader';
 
 type GranularityOption = 'day' | 'week' | 'month';
 
@@ -145,19 +146,12 @@ const RevenueOverviewPage = ({ onBack }: RevenueOverviewPageProps): React.ReactE
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
-        <Grid container spacing={2} alignItems="center" mb={3}>
-          <Grid item xs>
-            <Typography variant="h4">{t('revenues.title')}</Typography>
-            <Typography variant="body1" color="text.secondary">
-              {t('revenues.subtitle')}
-            </Typography>
-          </Grid>
-          <Grid item>
-            <Button variant="text" color="secondary" onClick={onBack}>
-              {t('revenues.cta.back')}
-            </Button>
-          </Grid>
-        </Grid>
+        <PageHeader
+          title={t('revenues.title')}
+          subtitle={t('revenues.subtitle')}
+          backLabel={t('revenues.cta.back')}
+          onBack={onBack}
+        />
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mb={3}>
           <Button variant="contained" onClick={handleRefresh}>

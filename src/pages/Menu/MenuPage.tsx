@@ -23,6 +23,7 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Menu, MenuItem, mockMenu, mockMenuItems } from '../../mocks/dashboardData';
+import PageHeader from '../../components/common/PageHeader';
 
 interface MenuPageProps {
   onBack: () => void;
@@ -211,19 +212,12 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
-        <Grid container spacing={2} alignItems="center" mb={3}>
-          <Grid item xs>
-            <Typography variant="h4">{t('menu.title')}</Typography>
-            <Typography variant="body1" color="text.secondary">
-              {t('menu.subtitle')}
-            </Typography>
-          </Grid>
-          <Grid item>
-            <Button variant="text" color="secondary" onClick={onBack}>
-              {t('menu.cta.back')}
-            </Button>
-          </Grid>
-        </Grid>
+        <PageHeader
+          title={t('menu.title')}
+          subtitle={t('menu.subtitle')}
+          backLabel={t('menu.cta.back')}
+          onBack={onBack}
+        />
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mb={3}>
           <Button variant="contained" onClick={handleRefresh}>

@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { mockFranchisee } from '../../mocks/dashboardData';
+import PageHeader from '../../components/common/PageHeader';
 
 interface ProfilePageProps {
   onBack: () => void;
@@ -57,15 +58,13 @@ const ProfilePage = ({ onBack }: ProfilePageProps): React.ReactElement => {
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="md">
-        <Stack spacing={1} mb={4}>
-          <Typography variant="h4">{t('profile.title')}</Typography>
-          <Typography variant="body1" color="text.secondary">
-            {t('profile.subtitle')}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {formattedCreationDate}
-          </Typography>
-        </Stack>
+        <PageHeader
+          title={t('profile.title')}
+          subtitle={t('profile.subtitle')}
+          caption={formattedCreationDate}
+          backLabel={t('profile.cta.back')}
+          onBack={onBack}
+        />
 
         <Box component="form" onSubmit={handleSubmit} noValidate>
           <Grid container spacing={3}>
@@ -147,9 +146,6 @@ const ProfilePage = ({ onBack }: ProfilePageProps): React.ReactElement => {
           </Grid>
 
           <Stack spacing={2} direction={{ xs: 'column', sm: 'row' }} mt={4} justifyContent="flex-end">
-            <Button variant="outlined" color="primary" onClick={onBack}>
-              {t('profile.cta.back')}
-            </Button>
             <Button type="submit" variant="contained" color="secondary">
               {t('profile.cta.save')}
             </Button>

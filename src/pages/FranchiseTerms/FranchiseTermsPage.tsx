@@ -1,16 +1,8 @@
 import React from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Container,
-  Divider,
-  Stack,
-  Typography,
-} from '@mui/material';
+import { Box, Card, CardContent, Container, Divider, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { mockFranchiseTerms } from '../../mocks/dashboardData';
+import PageHeader from '../../components/common/PageHeader';
 
 interface FranchiseTermsPageProps {
   onBack: () => void;
@@ -24,15 +16,13 @@ const FranchiseTermsPage = ({ onBack }: FranchiseTermsPageProps): React.ReactEle
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="md">
-        <Stack spacing={1} mb={4}>
-          <Typography variant="h4">{t('franchiseTerms.title')}</Typography>
-          <Typography variant="body1" color="text.secondary">
-            {t('franchiseTerms.subtitle')}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {t('franchiseTerms.fields.version')}: {terms.version}
-          </Typography>
-        </Stack>
+        <PageHeader
+          title={t('franchiseTerms.title')}
+          subtitle={t('franchiseTerms.subtitle')}
+          caption={`${t('franchiseTerms.fields.version')}: ${terms.version}`}
+          backLabel={t('franchiseTerms.cta.dashboard')}
+          onBack={onBack}
+        />
 
         <Card sx={{ mb: 3 }}>
           <CardContent>
@@ -73,11 +63,6 @@ const FranchiseTermsPage = ({ onBack }: FranchiseTermsPageProps): React.ReactEle
           </CardContent>
         </Card>
 
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mt={4} justifyContent="flex-end">
-          <Button variant="outlined" color="primary" onClick={onBack}>
-            {t('franchiseTerms.cta.dashboard')}
-          </Button>
-        </Stack>
       </Container>
     </Box>
   );
