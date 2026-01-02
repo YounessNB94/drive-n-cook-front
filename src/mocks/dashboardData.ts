@@ -10,6 +10,9 @@ export type ReportStatus = 'PENDING' | 'READY' | 'FAILED';
 export type MenuStatus = 'DRAFT' | 'PUBLISHED';
 export type CustomerOrderType = 'ON_SITE' | 'RESERVATION';
 export type CustomerOrderStatus = 'CREATED' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELLED';
+export type TruckStatus = 'ASSIGNED' | 'IN_SERVICE' | 'IN_REPAIR';
+export type IncidentStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
+export type IncidentSeverity = 'LOW' | 'MEDIUM' | 'HIGH';
 
 export interface Franchisee {
   id: number;
@@ -109,6 +112,26 @@ export interface Truck {
   id: number;
   name: string;
   plateNumber: string;
+  status?: TruckStatus;
+  currentWarehouseId?: number;
+  currentWarehouseName?: string;
+}
+
+export interface Incident {
+  id: number;
+  truckId: number;
+  description: string;
+  status: IncidentStatus;
+  severity?: IncidentSeverity;
+  createdAt: string;
+  resolvedAt?: string;
+}
+
+export interface MaintenanceRecord {
+  id: number;
+  truckId: number;
+  date: string;
+  description: string;
 }
 
 export interface Sale {
@@ -161,6 +184,7 @@ export interface MenuItem {
 export interface LoyaltyCard {
   id: number;
   customerRef: string;
+  code: string;
   pointsBalance: number;
   createdAt: string;
 }
@@ -344,8 +368,71 @@ export const mockFranchiseTerms: FranchiseTerms = {
 };
 
 export const mockTrucks: Truck[] = [
-  { id: 301, name: 'Camion Atlas', plateNumber: 'GT-908-LP' },
-  { id: 315, name: 'Camion Emeraude', plateNumber: 'FX-552-BN' },
+  {
+    id: 301,
+    name: 'Camion Atlas',
+    plateNumber: 'GT-908-LP',
+    status: 'IN_SERVICE',
+    currentWarehouseId: 12,
+    currentWarehouseName: 'Hub Saint-Denis',
+  },
+  {
+    id: 315,
+    name: 'Camion Emeraude',
+    plateNumber: 'FX-552-BN',
+    status: 'ASSIGNED',
+    currentWarehouseId: 18,
+    currentWarehouseName: 'Plateforme Montreuil',
+  },
+];
+
+export const mockTruckIncidents: Incident[] = [
+  {
+    id: 9101,
+    truckId: 301,
+    description: 'Vibration à grande vitesse détectée',
+    status: 'IN_PROGRESS',
+    severity: 'HIGH',
+    createdAt: '2025-12-30T07:45:00Z',
+  },
+  {
+    id: 9097,
+    truckId: 301,
+    description: 'Panne du module réfrigéré arrière',
+    status: 'OPEN',
+    severity: 'MEDIUM',
+    createdAt: '2025-12-28T16:10:00Z',
+  },
+  {
+    id: 9074,
+    truckId: 301,
+    description: 'Remplacement charnière service',
+    status: 'RESOLVED',
+    severity: 'LOW',
+    createdAt: '2025-12-18T09:15:00Z',
+    resolvedAt: '2025-12-19T13:40:00Z',
+  },
+];
+
+export const mockTruckMaintenanceRecords: MaintenanceRecord[] = [
+  {
+    id: 7801,
+    truckId: 301,
+    date: '2025-12-20T08:30:00Z',
+    description: 'Vidange moteur + filtre à huile',
+  },
+  {
+    id: 7755,
+    truckId: 301,
+    date: '2025-11-25T14:00:00Z',
+    description: 'Contrôle système électrique et batterie auxiliaire',
+  },
+  {
+    id: 7702,
+    truckId: 301,
+    date: '2025-10-10T10:15:00Z',
+    description: 'Changement pneus arrière',
+  },
 ];
 
 export const mockWarehouses: Warehouse[] = [
@@ -399,9 +486,27 @@ export const mockMenuItems: MenuItem[] = [
 ];
 
 export const mockLoyaltyCards: LoyaltyCard[] = [
-  { id: 801, customerRef: 'Nina / 06 88 11 22 33', pointsBalance: 1800, createdAt: '2025-03-02T11:45:00Z' },
-  { id: 802, customerRef: 'Thomas / thomas@studio.fr', pointsBalance: 640, createdAt: '2025-07-19T08:30:00Z' },
-  { id: 803, customerRef: 'Entreprise GreenWave', pointsBalance: 3250, createdAt: '2025-10-04T15:12:00Z' },
+  {
+    id: 801,
+    customerRef: 'Nina / 06 88 11 22 33',
+    code: 'NINA-3382',
+    pointsBalance: 1800,
+    createdAt: '2025-03-02T11:45:00Z',
+  },
+  {
+    id: 802,
+    customerRef: 'Thomas / thomas@studio.fr',
+    code: 'THOM-5581',
+    pointsBalance: 640,
+    createdAt: '2025-07-19T08:30:00Z',
+  },
+  {
+    id: 803,
+    customerRef: 'Entreprise GreenWave',
+    code: 'GREEN-9020',
+    pointsBalance: 3250,
+    createdAt: '2025-10-04T15:12:00Z',
+  },
 ];
 
 const buildOrderTotals = (items: CustomerOrderItem[]): { totalCash: number; totalPoints: number } => {

@@ -148,6 +148,8 @@
       "supplyOrders": "Approvisionnements",
       "menu": "Menu & plats",
       "customerOrders": "Commandes clients",
+      "truck": "Camion & incidents",
+      "loyaltyCards": "Cartes de fidélité",
       "sales": "Historique des ventes",
       "revenues": "Revenus agrégés",
       "reports": "Rapports analytiques"
@@ -356,6 +358,138 @@
     "messages": {
       "empty": "Aucun revenu pour ce filtre.",
       "refresh": "Revenus rafraîchis (mock)."
+    }
+  },
+  "loyaltyCards": {
+    "title": "Cartes de fidélité",
+    "subtitle": "Reproduis POST /loyalty-cards, GET /loyalty-cards/{cardId} et GET /loyalty-cards?code=XYZ avec des données mock (voir doc/endpoints.md).",
+    "cta": {
+      "back": "Retour",
+      "refresh": "Rafraîchir",
+      "create": "Créer la carte",
+      "select": "Consulter cette carte",
+      "clear": "Fermer le détail",
+      "search": "Rechercher",
+      "reset": "Réinitialiser"
+    },
+    "creation": {
+      "title": "Créer une carte fidélité",
+      "description": "POST /loyalty-cards ne demande que customerRef. Les points démarrent à 0.",
+      "customerRefLabel": "Référence client",
+      "customerRefPlaceholder": "Nom, téléphone ou email",
+      "submit": "Créer",
+      "validation": {
+        "customerRef": "Merci d’indiquer un libellé pour identifier le client."
+      }
+    },
+    "search": {
+      "title": "Recherche rapide par code",
+      "description": "Simule GET /loyalty-cards?code=XYZ pour rattacher une carte à une commande.",
+      "codeLabel": "Scanner ou saisir le code",
+      "placeholder": "ex. NINA-3382",
+      "helper": "Les codes simulent les valeurs QR/barcode stockées sur chaque carte.",
+      "noResult": "Aucune carte ne correspond à ce code.",
+      "validation": {
+        "code": "Merci de saisir un code avant de lancer la recherche."
+      }
+    },
+    "details": {
+      "title": "Détail de la carte",
+      "createdAt": "Créée le",
+      "points": "Solde de points",
+      "code": "Code",
+      "helper": "Sélectionne une carte pour afficher le détail.",
+      "link": "Utiliser pour une commande"
+    },
+    "table": {
+      "title": "Cartes existantes",
+      "headers": {
+        "id": "ID",
+        "customerRef": "Client",
+        "code": "Code",
+        "points": "Points",
+        "createdAt": "Créée",
+        "actions": "Actions"
+      },
+      "empty": "Aucune carte fidélité pour l’instant."
+    },
+    "messages": {
+      "created": "Carte fidélité créée (mock).",
+      "refresh": "Cartes rafraîchies (mock).",
+      "searchReady": "Recherche prête (mock)."
+    }
+  },
+  "truck": {
+    "title": "Camion, incidents & maintenance",
+    "subtitle": "Reproduis GET /trucks/me, GET /trucks/{truckId}/incidents, GET /trucks/{truckId}/maintenance-records et POST /trucks/{truckId}/incidents en mode mock (voir doc/endpoints.md).",
+    "cta": {
+      "back": "Retour",
+      "refresh": "Rafraîchir",
+      "createIncident": "Déclarer un incident"
+    },
+    "truckInfo": {
+      "title": "Camion assigné",
+      "plate": "Immatriculation",
+      "status": "Statut",
+      "warehouse": "Entrepôt actuel",
+      "warehouseUnknown": "Aucun entrepôt assigné pour l’instant.",
+      "helper": "Données issues de GET /trucks/me."
+    },
+    "incidents": {
+      "title": "Incidents",
+      "subtitle": "Derniers événements impactant le camion.",
+      "formTitle": "Déclarer un incident",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "ex. Alerte frigo pendant le service",
+      "severityLabel": "Gravité",
+      "severityPlaceholder": "Choisir une gravité",
+      "submit": "Créer l’incident",
+      "table": {
+        "headers": {
+          "description": "Description",
+          "severity": "Gravité",
+          "status": "Statut",
+          "createdAt": "Créé le",
+          "resolvedAt": "Résolu le"
+        },
+        "empty": "Aucun incident déclaré."
+      }
+    },
+    "maintenance": {
+      "title": "Historique maintenance",
+      "subtitle": "Synthèse GET /trucks/{truckId}/maintenance-records.",
+      "table": {
+        "headers": {
+          "date": "Date",
+          "description": "Travaux réalisés"
+        },
+        "empty": "Aucune intervention enregistrée."
+      }
+    },
+    "statuses": {
+      "truck": {
+        "ASSIGNED": "Assigné",
+        "IN_SERVICE": "En service",
+        "IN_REPAIR": "En maintenance"
+      },
+      "incident": {
+        "OPEN": "Ouvert",
+        "IN_PROGRESS": "En cours",
+        "RESOLVED": "Résolu"
+      }
+    },
+    "severity": {
+      "LOW": "Faible",
+      "MEDIUM": "Moyenne",
+      "HIGH": "Élevée"
+    },
+    "validation": {
+      "description": "Merci de décrire l’incident avant de l’enregistrer.",
+      "severity": "Choisir une gravité."
+    },
+    "messages": {
+      "incidentCreated": "Incident enregistré (mock).",
+      "refresh": "Données camion rafraîchies (mock)."
     }
   },
   "reports": {

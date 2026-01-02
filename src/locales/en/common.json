@@ -148,6 +148,8 @@
       "supplyOrders": "Supply orders",
       "menu": "Menu & items",
       "customerOrders": "Customer orders",
+      "truck": "Truck & incidents",
+      "loyaltyCards": "Loyalty cards",
       "sales": "Sales history",
       "revenues": "Aggregated revenues",
       "reports": "Analytics reports"
@@ -356,6 +358,138 @@
     "messages": {
       "empty": "No revenue data for this selection.",
       "refresh": "Revenues reloaded (mock)."
+    }
+  },
+  "loyaltyCards": {
+    "title": "Loyalty cards",
+    "subtitle": "Mirror POST /loyalty-cards, GET /loyalty-cards/{cardId}, and GET /loyalty-cards?code=XYZ using mock data before wiring the backend (see doc/endpoints.md).",
+    "cta": {
+      "back": "Back",
+      "refresh": "Refresh",
+      "create": "Create card",
+      "select": "Inspect this card",
+      "clear": "Close details",
+      "search": "Search",
+      "reset": "Reset"
+    },
+    "creation": {
+      "title": "Create a loyalty card",
+      "description": "POST /loyalty-cards only requires customerRef. Points start at 0.",
+      "customerRefLabel": "Customer reference",
+      "customerRefPlaceholder": "Name, phone, or email",
+      "submit": "Create",
+      "validation": {
+        "customerRef": "Enter a short label to identify the customer."
+      }
+    },
+    "search": {
+      "title": "Quick search by code",
+      "description": "Matches GET /loyalty-cards?code=XYZ to attach a card to an order.",
+      "codeLabel": "Scan or type code",
+      "placeholder": "e.g. NINA-3382",
+      "helper": "Codes simulate QR/barcode values stored on each card.",
+      "noResult": "No card matches this code.",
+      "validation": {
+        "code": "Enter a code before searching."
+      }
+    },
+    "details": {
+      "title": "Card details",
+      "createdAt": "Created",
+      "points": "Points balance",
+      "code": "Code",
+      "helper": "Select a card to inspect details.",
+      "link": "Use for customer order"
+    },
+    "table": {
+      "title": "Existing cards",
+      "headers": {
+        "id": "ID",
+        "customerRef": "Customer",
+        "code": "Code",
+        "points": "Points",
+        "createdAt": "Created",
+        "actions": "Actions"
+      },
+      "empty": "No loyalty cards yet."
+    },
+    "messages": {
+      "created": "Loyalty card created (mock).",
+      "refresh": "Cards refreshed (mock).",
+      "searchReady": "Search ready (mock)."
+    }
+  },
+  "truck": {
+    "title": "Truck, incidents & maintenance",
+    "subtitle": "Mirror GET /trucks/me, GET /trucks/{truckId}/incidents, GET /trucks/{truckId}/maintenance-records, and POST /trucks/{truckId}/incidents before wiring the API (see doc/endpoints.md).",
+    "cta": {
+      "back": "Back",
+      "refresh": "Refresh",
+      "createIncident": "Log incident"
+    },
+    "truckInfo": {
+      "title": "Assigned truck",
+      "plate": "Plate number",
+      "status": "Status",
+      "warehouse": "Current warehouse",
+      "warehouseUnknown": "No warehouse assigned yet.",
+      "helper": "Data mirrors GET /trucks/me."
+    },
+    "incidents": {
+      "title": "Incidents",
+      "subtitle": "Recent issues impacting the truck.",
+      "formTitle": "Create incident",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "e.g. Refrigeration alert during service",
+      "severityLabel": "Severity",
+      "severityPlaceholder": "Select severity",
+      "submit": "Create incident",
+      "table": {
+        "headers": {
+          "description": "Description",
+          "severity": "Severity",
+          "status": "Status",
+          "createdAt": "Created",
+          "resolvedAt": "Resolved"
+        },
+        "empty": "No incidents reported."
+      }
+    },
+    "maintenance": {
+      "title": "Maintenance records",
+      "subtitle": "Historic interventions from GET /trucks/{truckId}/maintenance-records.",
+      "table": {
+        "headers": {
+          "date": "Date",
+          "description": "Work done"
+        },
+        "empty": "No maintenance records yet."
+      }
+    },
+    "statuses": {
+      "truck": {
+        "ASSIGNED": "Assigned",
+        "IN_SERVICE": "In service",
+        "IN_REPAIR": "In repair"
+      },
+      "incident": {
+        "OPEN": "Open",
+        "IN_PROGRESS": "In progress",
+        "RESOLVED": "Resolved"
+      }
+    },
+    "severity": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High"
+    },
+    "validation": {
+      "description": "Enter a short description before logging an incident.",
+      "severity": "Pick a severity level."
+    },
+    "messages": {
+      "incidentCreated": "Incident logged (mock).",
+      "refresh": "Truck data refreshed (mock)."
     }
   },
   "reports": {

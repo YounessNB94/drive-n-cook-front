@@ -31,6 +31,8 @@ interface DashboardPageProps {
   onNavigateToReports: () => void;
   onNavigateToMenu: () => void;
   onNavigateToCustomerOrders: () => void;
+  onNavigateToLoyaltyCards: () => void;
+  onNavigateToTruck: () => void;
 }
 
 const DashboardPage = ({
@@ -45,6 +47,8 @@ const DashboardPage = ({
   onNavigateToReports,
   onNavigateToMenu,
   onNavigateToCustomerOrders,
+  onNavigateToLoyaltyCards,
+  onNavigateToTruck,
 }: DashboardPageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
@@ -148,6 +152,8 @@ const DashboardPage = ({
     { key: 'warehouses', label: t('dashboard.quickLinks.warehouses'), onClick: onNavigateToWarehouses },
     { key: 'menu', label: t('dashboard.quickLinks.menu'), onClick: onNavigateToMenu },
     { key: 'customerOrders', label: t('dashboard.quickLinks.customerOrders'), onClick: onNavigateToCustomerOrders },
+    { key: 'truck', label: t('dashboard.quickLinks.truck'), onClick: onNavigateToTruck },
+    { key: 'loyaltyCards', label: t('dashboard.quickLinks.loyaltyCards'), onClick: onNavigateToLoyaltyCards },
     { key: 'sales', label: t('dashboard.quickLinks.sales'), onClick: onNavigateToSales },
     { key: 'revenues', label: t('dashboard.quickLinks.revenues'), onClick: onNavigateToRevenues },
     { key: 'reports', label: t('dashboard.quickLinks.reports'), onClick: onNavigateToReports },

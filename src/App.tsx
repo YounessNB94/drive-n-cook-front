@@ -13,6 +13,8 @@ import RevenueOverviewPage from './pages/Revenues/RevenueOverviewPage';
 import ReportsPage from './pages/Reports/ReportsPage';
 import MenuPage from './pages/Menu/MenuPage';
 import CustomerOrdersPage from './pages/CustomerOrders/CustomerOrdersPage';
+import LoyaltyCardsPage from './pages/LoyaltyCards/LoyaltyCardsPage';
+import TruckMaintenancePage from './pages/Trucks/TruckMaintenancePage';
 import Header from './components/layout/Header';
 import theme from './theme';
 import './App.css';
@@ -30,7 +32,9 @@ type AppView =
   | 'revenues'
   | 'reports'
   | 'menu'
-  | 'customerOrders';
+  | 'customerOrders'
+  | 'loyaltyCards'
+  | 'truck';
 
 const App = (): React.ReactElement => {
   const [isAuthenticated, setIsAuthenticated] = React.useState(false);
@@ -90,6 +94,14 @@ const App = (): React.ReactElement => {
     setView('customerOrders');
   };
 
+  const handleNavigateToLoyaltyCards = (): void => {
+    setView('loyaltyCards');
+  };
+
+  const handleNavigateToTruck = (): void => {
+    setView('truck');
+  };
+
   const handleBackToDashboard = (): void => {
     setView('dashboard');
   };
@@ -118,6 +130,10 @@ const App = (): React.ReactElement => {
       content = <MenuPage onBack={handleBackToDashboard} />;
     } else if (view === 'customerOrders') {
       content = <CustomerOrdersPage onBack={handleBackToDashboard} />;
+    } else if (view === 'loyaltyCards') {
+      content = <LoyaltyCardsPage onBack={handleBackToDashboard} />;
+    } else if (view === 'truck') {
+      content = <TruckMaintenancePage onBack={handleBackToDashboard} />;
     } else {
       content = (
         <DashboardPage
@@ -132,6 +148,8 @@ const App = (): React.ReactElement => {
           onNavigateToReports={handleNavigateToReports}
           onNavigateToMenu={handleNavigateToMenu}
           onNavigateToCustomerOrders={handleNavigateToCustomerOrders}
+          onNavigateToLoyaltyCards={handleNavigateToLoyaltyCards}
+          onNavigateToTruck={handleNavigateToTruck}
         />
       );
     }
