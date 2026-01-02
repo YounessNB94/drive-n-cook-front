@@ -24,7 +24,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { MenuItemSummary, Sale, mockMenuItems, mockSales } from '../../mocks/dashboardData';
+import { MenuItem as DashboardMenuItem, Sale, mockMenuItems, mockSales } from '../../mocks/dashboardData';
 
 interface SalesHistoryPageProps {
   onBack: () => void;
@@ -57,7 +57,7 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
   const [snackbarState, setSnackbarState] = React.useState<SnackbarState>({ open: false, message: '' });
 
   const menuMap = React.useMemo(() => {
-    const map = new Map<number, MenuItemSummary>();
+    const map = new Map<number, DashboardMenuItem>();
     mockMenuItems.forEach((item) => map.set(item.id, item));
     return map;
   }, []);

@@ -147,13 +147,18 @@
       "warehouses": "Entrepôts & stock",
       "supplyOrders": "Approvisionnements",
       "menu": "Menu & plats",
-      "sales": "Ventes & revenus"
+      "customerOrders": "Commandes clients",
+      "sales": "Historique des ventes",
+      "revenues": "Revenus agrégés",
+      "reports": "Rapports analytiques"
     },
     "cta": {
       "viewApplications": "Voir les candidatures",
       "manageSupply": "Gérer les commandes",
       "editMenu": "Éditer le menu",
-      "seeSales": "Analyser les ventes"
+      "seeSales": "Analyser les ventes",
+      "seeRevenues": "Consulter les revenus",
+      "seeReports": "Ouvrir les rapports"
     },
     "statuses": {
       "PENDING": "En attente",
@@ -208,6 +213,203 @@
       "empty": "Aucune vente pour ce filtre.",
       "exportSuccess": "Export CSV prêt (mock).",
       "refresh": "Données rafraîchies (mock)."
+    }
+  },
+    "customerOrders": {
+      "title": "Commandes clients",
+      "subtitle": "Simule GET /customer-orders, POST /customer-orders, PATCH /customer-orders/{orderId} et POST /customer-orders/{orderId}/items avec des données mockées.",
+      "cta": {
+        "back": "Retour",
+        "refresh": "Rafraîchir",
+        "create": "Créer la commande",
+        "select": "Gérer cette commande",
+        "clear": "Fermer la sélection",
+        "addItem": "Ajouter un article",
+        "removeItem": "Supprimer",
+        "updateStatus": "Mettre à jour"
+      },
+      "creation": {
+        "title": "Nouvelle commande",
+        "description": "Précise le type de commande et, si besoin, rattache une carte fidélité avant de reproduire POST /customer-orders.",
+        "typeLabel": "Type de commande",
+        "typePlaceholder": "Choisir un type",
+        "loyaltyLabel": "Carte fidélité (optionnel)",
+        "loyaltyPlaceholder": "Sélectionner une carte",
+        "submit": "Créer",
+        "validation": {
+          "type": "Merci de choisir un type de commande."
+        }
+      },
+      "items": {
+        "title": "Lignes de commande",
+        "description": "POST /customer-orders/{orderId}/items attend un menuItemId et une quantité.",
+        "helper": "Sélectionne une commande pour gérer ses lignes.",
+        "menuItemLabel": "Plat",
+        "menuItemPlaceholder": "Choisir un plat",
+        "quantityLabel": "Quantité",
+        "quantityPlaceholder": "Qté",
+        "submit": "Ajouter la ligne",
+        "validation": {
+          "menuItem": "Choisis un plat avant d’ajouter une ligne.",
+          "quantity": "Saisis une quantité supérieure à 0."
+        },
+        "table": {
+          "title": "Lignes en cours",
+          "headers": {
+            "item": "Plat",
+            "quantity": "Qté",
+            "total": "Total",
+            "actions": "Actions"
+          },
+          "empty": "Aucune ligne pour le moment."
+        }
+      },
+      "status": {
+        "title": "Statut & paiement",
+        "description": "PATCH /customer-orders/{orderId} permet d’ajuster le statut ou le paiement.",
+        "statusLabel": "Statut",
+        "statusPlaceholder": "Choisir un statut",
+        "paidLabel": "Commande réglée",
+        "paymentMethodLabel": "Méthode de paiement",
+        "paymentMethodPlaceholder": "Choisir une méthode",
+        "submit": "Mettre à jour",
+        "validation": {
+          "status": "Choisis un statut avant de valider.",
+          "paymentMethod": "Sélectionne une méthode si la commande est marquée comme réglée."
+        }
+      },
+      "table": {
+        "title": "Commandes",
+        "headers": {
+          "id": "ID commande",
+          "type": "Type",
+          "status": "Statut",
+          "loyalty": "Fidélité",
+          "paid": "Payée",
+          "totals": "Totaux",
+          "updatedAt": "Mis à jour",
+          "actions": "Actions"
+        }
+      },
+      "totals": {
+        "title": "Totaux",
+        "cash": "{{amount}} €",
+        "points": "{{points}} pts"
+      },
+      "types": {
+        "ON_SITE": "Sur place",
+        "RESERVATION": "Réservation"
+      },
+      "statuses": {
+        "CREATED": "Créée",
+        "PREPARING": "En préparation",
+        "READY": "Prête",
+        "COMPLETED": "Terminée",
+        "CANCELLED": "Annulée"
+      },
+      "paymentMethods": {
+        "CASH": "Espèces",
+        "POINTS": "Points"
+      },
+      "messages": {
+        "created": "Commande créée (mock).",
+        "items": "Article ajouté (mock).",
+        "itemRemoved": "Article supprimé (mock).",
+        "statusUpdated": "Statut mis à jour (mock).",
+        "refresh": "Commandes rafraîchies (mock).",
+        "selectOrder": "Sélectionne d’abord une commande."
+      }
+    },
+  "revenues": {
+    "title": "Revenus agrégés",
+    "subtitle": "Choisis une période et une granularité (GET /revenues) pour afficher chaque RevenuePoint.",
+    "cta": {
+      "back": "Retour",
+      "refresh": "Rafraîchir",
+      "apply": "Filtrer",
+      "reset": "Réinitialiser"
+    },
+    "filters": {
+      "from": "Du",
+      "to": "Au",
+      "granularity": "Granularité",
+      "options": {
+        "day": "Par jour",
+        "week": "Par semaine",
+        "month": "Par mois"
+      }
+    },
+    "validation": {
+      "range": "La date de fin doit être postérieure à la date de début.",
+      "missing": "Merci de renseigner une date de début avant d’appliquer."
+    },
+    "totals": {
+      "title": "Total courant",
+      "amount": "{{amount}} € TTC",
+      "points": "{{count}} périodes"
+    },
+    "table": {
+      "period": "Période",
+      "amount": "Montant",
+      "granularity": "Granularité"
+    },
+    "messages": {
+      "empty": "Aucun revenu pour ce filtre.",
+      "refresh": "Revenus rafraîchis (mock)."
+    }
+  },
+  "reports": {
+    "title": "Rapports analytiques",
+    "subtitle": "Déclenche POST /reports (ReportRequest) puis suis les statuts via GET /reports/{reportId}.",
+    "cta": {
+      "back": "Retour",
+      "refresh": "Rafraîchir",
+      "generate": "Demander un rapport"
+    },
+    "form": {
+      "title": "Nouveau rapport",
+      "typeLabel": "Type de rapport",
+      "typePlaceholder": "Choisir un type",
+      "fromLabel": "Du",
+      "toLabel": "Au",
+      "submit": "Lancer",
+      "validation": {
+        "typeRequired": "Choisir un type avant de lancer.",
+        "fromRequired": "La date de début est obligatoire.",
+        "range": "La date de fin doit être postérieure à la date de début."
+      }
+    },
+    "table": {
+      "title": "Rapports générés",
+      "headers": {
+        "id": "ID",
+        "type": "Type",
+        "period": "Période",
+        "status": "Statut",
+        "createdAt": "Créé le",
+        "actions": "Actions"
+      }
+    },
+    "types": {
+      "SALES_STATS": "Stats de ventes",
+      "TOP_ITEMS": "Meilleurs plats",
+      "REVENUE": "Revenus"
+    },
+    "statuses": {
+      "PENDING": "En attente",
+      "READY": "Prêt",
+      "FAILED": "Échec"
+    },
+    "messages": {
+      "empty": "Aucun rapport pour l’instant.",
+      "created": "Rapport demandé (mock).",
+      "download": "Téléchargement du PDF (mock)...",
+      "failed": "Échec de génération (mock).",
+      "refresh": "Liste rafraîchie (mock)."
+    },
+    "actions": {
+      "download": "Télécharger",
+      "retry": "Relancer"
     }
   },
   "profile": {
@@ -475,6 +677,76 @@
       "statusLabel": "Statut",
       "submit": "Enregistrer",
       "cancel": "Annuler"
+    }
+  },
+  "menu": {
+    "title": "Menu & plats",
+    "subtitle": "Reproduit POST/GET/PATCH de MenusResource (doc/endpoints.md) pour piloter le statut du menu et le CRUD des MenuItem en mock.",
+    "cta": {
+      "back": "Retour au tableau de bord",
+      "refresh": "Rafraîchir la liste",
+      "createMenu": "Créer un menu",
+      "publish": "Publier le menu",
+      "unpublish": "Repasser en brouillon"
+    },
+    "summary": {
+      "title": "Statut du menu",
+      "statusLabel": "Statut actuel",
+      "updatedAt": "Mis à jour le {{date}}",
+      "helper": "PATCH /menus/me permet de basculer entre Brouillon et Publié."
+    },
+    "statuses": {
+      "DRAFT": "Brouillon",
+      "PUBLISHED": "Publié"
+    },
+    "chips": {
+      "available": "Disponible",
+      "unavailable": "Indisponible"
+    },
+    "items": {
+      "title": "Plats du menu",
+      "empty": "Aucun plat pour le moment.",
+      "headers": {
+        "name": "Plat",
+        "priceCash": "Prix €",
+        "pointsPrice": "Prix points",
+        "available": "Disponible",
+        "actions": "Actions"
+      }
+    },
+    "create": {
+      "title": "Ajouter un plat",
+      "nameLabel": "Nom",
+      "priceLabel": "Prix (EUR)",
+      "pointsLabel": "Prix fidélité (optionnel)",
+      "availableLabel": "Disponible à la vente",
+      "submit": "Ajouter"
+    },
+    "edit": {
+      "title": "Modifier un plat",
+      "submit": "Enregistrer",
+      "cancel": "Annuler"
+    },
+    "actions": {
+      "edit": "Modifier",
+      "enable": "Marquer disponible",
+      "disable": "Marquer indisponible",
+      "delete": "Supprimer"
+    },
+    "validation": {
+      "name": "Merci de saisir un nom.",
+      "price": "Le prix doit être supérieur à 0.",
+      "points": "Le prix points doit être supérieur à 0."
+    },
+    "messages": {
+      "menuMissing": "Crée un menu avant de gérer les plats.",
+      "menuCreated": "Menu créé (mock).",
+      "statusUpdated": "Statut du menu mis à jour (mock).",
+      "itemsRefreshed": "Plats rafraîchis (mock).",
+      "itemCreated": "Plat ajouté (mock).",
+      "itemUpdated": "Plat mis à jour (mock).",
+      "itemDeleted": "Plat supprimé (mock).",
+      "availabilityUpdated": "Disponibilité mise à jour (mock)."
     }
   }
 }

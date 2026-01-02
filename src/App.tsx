@@ -9,6 +9,10 @@ import WarehousesPage from './pages/Warehouses/WarehousesPage';
 import SupplyOrdersPage from './pages/SupplyOrders/SupplyOrdersPage';
 import AppointmentsPage from './pages/Appointments/AppointmentsPage';
 import SalesHistoryPage from './pages/Sales/SalesHistoryPage';
+import RevenueOverviewPage from './pages/Revenues/RevenueOverviewPage';
+import ReportsPage from './pages/Reports/ReportsPage';
+import MenuPage from './pages/Menu/MenuPage';
+import CustomerOrdersPage from './pages/CustomerOrders/CustomerOrdersPage';
 import Header from './components/layout/Header';
 import theme from './theme';
 import './App.css';
@@ -22,7 +26,11 @@ type AppView =
   | 'warehouses'
   | 'supplyOrders'
   | 'appointments'
-  | 'sales';
+  | 'sales'
+  | 'revenues'
+  | 'reports'
+  | 'menu'
+  | 'customerOrders';
 
 const App = (): React.ReactElement => {
   const [isAuthenticated, setIsAuthenticated] = React.useState(false);
@@ -66,6 +74,22 @@ const App = (): React.ReactElement => {
     setView('sales');
   };
 
+  const handleNavigateToRevenues = (): void => {
+    setView('revenues');
+  };
+
+  const handleNavigateToReports = (): void => {
+    setView('reports');
+  };
+
+  const handleNavigateToMenu = (): void => {
+    setView('menu');
+  };
+
+  const handleNavigateToCustomerOrders = (): void => {
+    setView('customerOrders');
+  };
+
   const handleBackToDashboard = (): void => {
     setView('dashboard');
   };
@@ -86,6 +110,14 @@ const App = (): React.ReactElement => {
       content = <AppointmentsPage onBack={handleBackToDashboard} />;
     } else if (view === 'sales') {
       content = <SalesHistoryPage onBack={handleBackToDashboard} />;
+    } else if (view === 'revenues') {
+      content = <RevenueOverviewPage onBack={handleBackToDashboard} />;
+    } else if (view === 'reports') {
+      content = <ReportsPage onBack={handleBackToDashboard} />;
+    } else if (view === 'menu') {
+      content = <MenuPage onBack={handleBackToDashboard} />;
+    } else if (view === 'customerOrders') {
+      content = <CustomerOrdersPage onBack={handleBackToDashboard} />;
     } else {
       content = (
         <DashboardPage
@@ -96,6 +128,10 @@ const App = (): React.ReactElement => {
           onNavigateToSupplyOrders={handleNavigateToSupplyOrders}
           onNavigateToAppointments={handleNavigateToAppointments}
           onNavigateToSales={handleNavigateToSales}
+          onNavigateToRevenues={handleNavigateToRevenues}
+          onNavigateToReports={handleNavigateToReports}
+          onNavigateToMenu={handleNavigateToMenu}
+          onNavigateToCustomerOrders={handleNavigateToCustomerOrders}
         />
       );
     }

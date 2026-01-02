@@ -147,13 +147,18 @@
       "warehouses": "Warehouses & inventory",
       "supplyOrders": "Supply orders",
       "menu": "Menu & items",
-      "sales": "Sales & revenues"
+      "customerOrders": "Customer orders",
+      "sales": "Sales history",
+      "revenues": "Aggregated revenues",
+      "reports": "Analytics reports"
     },
     "cta": {
       "viewApplications": "View applications",
       "manageSupply": "Manage orders",
       "editMenu": "Edit menu",
-      "seeSales": "Analyze sales"
+      "seeSales": "Analyze sales",
+      "seeRevenues": "Review revenues",
+      "seeReports": "Open reports"
     },
     "statuses": {
       "PENDING": "Pending",
@@ -208,6 +213,203 @@
       "empty": "No sales match your filters.",
       "exportSuccess": "CSV export ready (mock).",
       "refresh": "Data refreshed (mock)."
+    }
+  },
+    "customerOrders": {
+      "title": "Customer orders",
+      "subtitle": "Simulate GET /customer-orders, POST /customer-orders, PATCH /customer-orders/{orderId}, and POST /customer-orders/{orderId}/items with mock data.",
+      "cta": {
+        "back": "Back",
+        "refresh": "Refresh",
+        "create": "Create order",
+        "select": "Manage this order",
+        "clear": "Close selection",
+        "addItem": "Add item",
+        "removeItem": "Remove",
+        "updateStatus": "Update status"
+      },
+      "creation": {
+        "title": "New order",
+        "description": "Provide the order type and optionally attach a loyalty card before mirroring POST /customer-orders.",
+        "typeLabel": "Order type",
+        "typePlaceholder": "Select a type",
+        "loyaltyLabel": "Loyalty card (optional)",
+        "loyaltyPlaceholder": "Pick a loyalty card",
+        "submit": "Create",
+        "validation": {
+          "type": "Pick an order type before creating the order."
+        }
+      },
+      "items": {
+        "title": "Order items",
+        "description": "POST /customer-orders/{orderId}/items accepts a menuItemId and quantity.",
+        "helper": "Select an order to manage its lines.",
+        "menuItemLabel": "Menu item",
+        "menuItemPlaceholder": "Choose a menu item",
+        "quantityLabel": "Quantity",
+        "quantityPlaceholder": "Qty",
+        "submit": "Add line",
+        "validation": {
+          "menuItem": "Select a menu item before adding a line.",
+          "quantity": "Enter a quantity greater than 0."
+        },
+        "table": {
+          "title": "Current lines",
+          "headers": {
+            "item": "Item",
+            "quantity": "Qty",
+            "total": "Total",
+            "actions": "Actions"
+          },
+          "empty": "No items yet."
+        }
+      },
+      "status": {
+        "title": "Status & payment",
+        "description": "PATCH /customer-orders/{orderId} lets you update status or payment info.",
+        "statusLabel": "Status",
+        "statusPlaceholder": "Select a status",
+        "paidLabel": "Order paid",
+        "paymentMethodLabel": "Payment method",
+        "paymentMethodPlaceholder": "Select a method",
+        "submit": "Update",
+        "validation": {
+          "status": "Select a status before updating.",
+          "paymentMethod": "Choose a payment method when the order is marked as paid."
+        }
+      },
+      "table": {
+        "title": "Orders",
+        "headers": {
+          "id": "Order ID",
+          "type": "Type",
+          "status": "Status",
+          "loyalty": "Loyalty",
+          "paid": "Paid",
+          "totals": "Totals",
+          "updatedAt": "Updated",
+          "actions": "Actions"
+        }
+      },
+      "totals": {
+        "title": "Order totals",
+        "cash": "€{{amount}}",
+        "points": "{{points}} pts"
+      },
+      "types": {
+        "ON_SITE": "On site",
+        "RESERVATION": "Reservation"
+      },
+      "statuses": {
+        "CREATED": "Created",
+        "PREPARING": "Preparing",
+        "READY": "Ready",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled"
+      },
+      "paymentMethods": {
+        "CASH": "Cash",
+        "POINTS": "Points"
+      },
+      "messages": {
+        "created": "Order created (mock).",
+        "items": "Item added (mock).",
+        "itemRemoved": "Item removed (mock).",
+        "statusUpdated": "Status updated (mock).",
+        "refresh": "Orders refreshed (mock).",
+        "selectOrder": "Select an order first."
+      }
+    },
+  "revenues": {
+    "title": "Aggregated revenues",
+    "subtitle": "Choose a period and granularity to mirror GET /revenues and visualize RevenuePoint items.",
+    "cta": {
+      "back": "Back",
+      "refresh": "Refresh",
+      "apply": "Apply filters",
+      "reset": "Reset"
+    },
+    "filters": {
+      "from": "From",
+      "to": "To",
+      "granularity": "Granularity",
+      "options": {
+        "day": "Per day",
+        "week": "Per week",
+        "month": "Per month"
+      }
+    },
+    "validation": {
+      "range": "The end date must be after the start date.",
+      "missing": "Select a start date before applying the filters."
+    },
+    "totals": {
+      "title": "Current total",
+      "amount": "€{{amount}} incl. tax",
+      "points": "{{count}} periods"
+    },
+    "table": {
+      "period": "Period",
+      "amount": "Amount",
+      "granularity": "Granularity"
+    },
+    "messages": {
+      "empty": "No revenue data for this selection.",
+      "refresh": "Revenues reloaded (mock)."
+    }
+  },
+  "reports": {
+    "title": "Analytics reports",
+    "subtitle": "Trigger POST /reports with ReportRequest and follow statuses via GET /reports/{reportId}.",
+    "cta": {
+      "back": "Back",
+      "refresh": "Refresh",
+      "generate": "Request report"
+    },
+    "form": {
+      "title": "New report",
+      "typeLabel": "Report type",
+      "typePlaceholder": "Select a type",
+      "fromLabel": "From",
+      "toLabel": "To",
+      "submit": "Launch",
+      "validation": {
+        "typeRequired": "Pick a report type before launching.",
+        "fromRequired": "Start date is required.",
+        "range": "The end date must be after the start date."
+      }
+    },
+    "table": {
+      "title": "Generated reports",
+      "headers": {
+        "id": "ID",
+        "type": "Type",
+        "period": "Period",
+        "status": "Status",
+        "createdAt": "Created",
+        "actions": "Actions"
+      }
+    },
+    "types": {
+      "SALES_STATS": "Sales stats",
+      "TOP_ITEMS": "Top items",
+      "REVENUE": "Revenue"
+    },
+    "statuses": {
+      "PENDING": "Pending",
+      "READY": "Ready",
+      "FAILED": "Failed"
+    },
+    "messages": {
+      "empty": "No reports yet.",
+      "created": "Report requested (mock).",
+      "download": "Downloading PDF (mock)...",
+      "failed": "Report generation failed (mock).",
+      "refresh": "List refreshed (mock)."
+    },
+    "actions": {
+      "download": "Download",
+      "retry": "Retry"
     }
   },
   "profile": {
@@ -475,6 +677,76 @@
       "statusLabel": "Status",
       "submit": "Save",
       "cancel": "Cancel"
+    }
+  },
+  "menu": {
+    "title": "Menu & items",
+    "subtitle": "Mirror POST/GET/PATCH from MenusResource (doc/endpoints.md) to manage menu status and MenuItem CRUD in mock mode.",
+    "cta": {
+      "back": "Back to dashboard",
+      "refresh": "Refresh list",
+      "createMenu": "Create menu",
+      "publish": "Publish menu",
+      "unpublish": "Return to draft"
+    },
+    "summary": {
+      "title": "Menu status",
+      "statusLabel": "Current status",
+      "updatedAt": "Updated {{date}}",
+      "helper": "PATCH /menus/me toggles between Draft and Published."
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "PUBLISHED": "Published"
+    },
+    "chips": {
+      "available": "Available",
+      "unavailable": "Unavailable"
+    },
+    "items": {
+      "title": "Menu items",
+      "empty": "No menu items yet.",
+      "headers": {
+        "name": "Item",
+        "priceCash": "Cash price",
+        "pointsPrice": "Points price",
+        "available": "Available",
+        "actions": "Actions"
+      }
+    },
+    "create": {
+      "title": "Add menu item",
+      "nameLabel": "Name",
+      "priceLabel": "Price (EUR)",
+      "pointsLabel": "Points price (optional)",
+      "availableLabel": "Available for sale",
+      "submit": "Add item"
+    },
+    "edit": {
+      "title": "Edit menu item",
+      "submit": "Save changes",
+      "cancel": "Cancel"
+    },
+    "actions": {
+      "edit": "Edit",
+      "enable": "Mark available",
+      "disable": "Mark unavailable",
+      "delete": "Delete"
+    },
+    "validation": {
+      "name": "Please enter a name.",
+      "price": "Price must be greater than zero.",
+      "points": "Points price must be greater than zero."
+    },
+    "messages": {
+      "menuMissing": "Create a menu before managing items.",
+      "menuCreated": "Menu created (mock).",
+      "statusUpdated": "Menu status updated (mock).",
+      "itemsRefreshed": "Menu items refreshed (mock).",
+      "itemCreated": "Menu item added (mock).",
+      "itemUpdated": "Menu item updated (mock).",
+      "itemDeleted": "Menu item removed (mock).",
+      "availabilityUpdated": "Availability updated (mock)."
     }
   }
 }

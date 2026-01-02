@@ -1,9 +1,15 @@
 export type FranchiseApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
-export type PaymentMethod = 'CASH' | 'CARD' | 'BANK_TRANSFER';
+export type PaymentMethod = 'CASH' | 'CARD' | 'BANK_TRANSFER' | 'POINTS';
 export type SupplyOrderStatus = 'DRAFT' | 'CONFIRMED' | 'READY' | 'COLLECTED';
 export type AppointmentType = 'SUPPLY_PICKUP' | 'TRUCK_PICKUP';
 export type AppointmentStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
 export type SaleChannel = 'ON_SITE' | 'RESERVATION';
+export type RevenueGranularity = 'day' | 'week' | 'month';
+export type ReportType = 'SALES_STATS' | 'TOP_ITEMS' | 'REVENUE';
+export type ReportStatus = 'PENDING' | 'READY' | 'FAILED';
+export type MenuStatus = 'DRAFT' | 'PUBLISHED';
+export type CustomerOrderType = 'ON_SITE' | 'RESERVATION';
+export type CustomerOrderStatus = 'CREATED' | 'PREPARING' | 'READY' | 'COMPLETED' | 'CANCELLED';
 
 export interface Franchisee {
   id: number;
@@ -114,12 +120,69 @@ export interface Sale {
   channel: SaleChannel;
 }
 
-export interface MenuItemSummary {
+export interface RevenuePoint {
+  periodStart: string;
+  periodEnd: string;
+  amount: number;
+  granularity?: RevenueGranularity;
+}
+
+export interface ReportRequestPayload {
+  type: ReportType;
+  from: string;
+  to: string;
+}
+
+export interface Report {
   id: number;
+  type: ReportType;
+  from: string;
+  to: string;
+  status: ReportStatus;
+  createdAt: string;
+  readyAt?: string;
+}
+
+export interface Menu {
+  id: number;
+  status: MenuStatus;
+  updatedAt: string;
+}
+
+export interface MenuItem {
+  id: number;
+  menuId: number;
   name: string;
   priceCash: number;
   pointsPrice?: number;
   available: boolean;
+}
+
+export interface LoyaltyCard {
+  id: number;
+  customerRef: string;
+  pointsBalance: number;
+  createdAt: string;
+}
+
+export interface CustomerOrder {
+  id: number;
+  type: CustomerOrderType;
+  status: CustomerOrderStatus;
+  loyaltyCardId?: number;
+  paid: boolean;
+  paymentMethod?: Extract<PaymentMethod, 'CASH' | 'POINTS'>;
+  totalCash: number;
+  totalPoints: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerOrderItem {
+  id: number;
+  customerOrderId: number;
+  menuItemId: number;
+  quantity: number;
 }
 
 export interface SalesSnapshot {
@@ -322,12 +385,75 @@ export const mockInventoryByWarehouse: Record<number, InventoryItem[]> = {
   ],
 };
 
-export const mockMenuItems: MenuItemSummary[] = [
-  { id: 1101, name: 'Signature Burger Vert', priceCash: 14.5, pointsPrice: 1100, available: true },
-  { id: 1102, name: 'Wrap Croquant Orly', priceCash: 12.9, pointsPrice: 980, available: true },
-  { id: 1103, name: 'Bowl Montreuil Vegan', priceCash: 11.2, available: true },
-  { id: 1104, name: 'Dessert Chocolat Noir', priceCash: 6.4, available: true },
+export const mockMenu: Menu = {
+  id: 1,
+  status: 'PUBLISHED',
+  updatedAt: '2025-12-27T16:45:00Z',
+};
+
+export const mockMenuItems: MenuItem[] = [
+  { id: 1101, menuId: 1, name: 'Signature Burger Vert', priceCash: 14.5, pointsPrice: 1100, available: true },
+  { id: 1102, menuId: 1, name: 'Wrap Croquant Orly', priceCash: 12.9, pointsPrice: 980, available: true },
+  { id: 1103, menuId: 1, name: 'Bowl Montreuil Vegan', priceCash: 11.2, available: true },
+  { id: 1104, menuId: 1, name: 'Dessert Chocolat Noir', priceCash: 6.4, available: true },
 ];
+
+export const mockLoyaltyCards: LoyaltyCard[] = [
+  { id: 801, customerRef: 'Nina / 06 88 11 22 33', pointsBalance: 1800, createdAt: '2025-03-02T11:45:00Z' },
+  { id: 802, customerRef: 'Thomas / thomas@studio.fr', pointsBalance: 640, createdAt: '2025-07-19T08:30:00Z' },
+  { id: 803, customerRef: 'Entreprise GreenWave', pointsBalance: 3250, createdAt: '2025-10-04T15:12:00Z' },
+];
+
+const buildOrderTotals = (items: CustomerOrderItem[]): { totalCash: number; totalPoints: number } => {
+  return items.reduce(
+    (acc, item) => {
+      const menu = mockMenuItems.find((menuItem) => menuItem.id === item.menuItemId);
+      const cash = (menu?.priceCash ?? 0) * item.quantity;
+      const points = (menu?.pointsPrice ?? 0) * item.quantity;
+      return { totalCash: acc.totalCash + cash, totalPoints: acc.totalPoints + points };
+    },
+    { totalCash: 0, totalPoints: 0 },
+  );
+};
+
+export const mockCustomerOrderItemsByOrderId: Record<number, CustomerOrderItem[]> = {
+  9101: [
+    { id: 1, customerOrderId: 9101, menuItemId: 1101, quantity: 4 },
+    { id: 2, customerOrderId: 9101, menuItemId: 1104, quantity: 4 },
+  ],
+  9102: [
+    { id: 3, customerOrderId: 9102, menuItemId: 1102, quantity: 6 },
+  ],
+};
+
+export const mockCustomerOrders: CustomerOrder[] = Object.entries(mockCustomerOrderItemsByOrderId).map(([orderId, items]) => {
+  const totals = buildOrderTotals(items);
+  const numericId = Number(orderId);
+  if (numericId === 9101) {
+    return {
+      id: numericId,
+      type: 'ON_SITE',
+      status: 'READY',
+      loyaltyCardId: 801,
+      paid: true,
+      paymentMethod: 'CASH',
+      totalCash: totals.totalCash,
+      totalPoints: totals.totalPoints,
+      createdAt: '2025-12-27T11:20:00Z',
+      updatedAt: '2025-12-28T09:05:00Z',
+    };
+  }
+  return {
+    id: numericId,
+    type: 'RESERVATION',
+    status: 'PREPARING',
+    paid: false,
+    totalCash: totals.totalCash,
+    totalPoints: totals.totalPoints,
+    createdAt: '2025-12-29T15:40:00Z',
+    updatedAt: '2025-12-29T15:40:00Z',
+  };
+});
 
 export const mockSales: Sale[] = [
   {
@@ -369,5 +495,54 @@ export const mockSales: Sale[] = [
     quantity: 5,
     totalAmount: 72.5,
     channel: 'RESERVATION',
+  },
+];
+
+export const mockRevenues: RevenuePoint[] = [
+  {
+    periodStart: '2025-12-22',
+    periodEnd: '2025-12-28',
+    amount: 18250,
+    granularity: 'week',
+  },
+  {
+    periodStart: '2025-12-29',
+    periodEnd: '2026-01-04',
+    amount: 19580,
+    granularity: 'week',
+  },
+  {
+    periodStart: '2026-01-05',
+    periodEnd: '2026-01-11',
+    amount: 20540,
+    granularity: 'week',
+  },
+];
+
+export const mockReports: Report[] = [
+  {
+    id: 1001,
+    type: 'SALES_STATS',
+    from: '2025-12-01',
+    to: '2025-12-15',
+    status: 'READY',
+    createdAt: '2025-12-15T09:40:00Z',
+    readyAt: '2025-12-15T09:42:00Z',
+  },
+  {
+    id: 1002,
+    type: 'TOP_ITEMS',
+    from: '2025-12-16',
+    to: '2025-12-30',
+    status: 'PENDING',
+    createdAt: '2025-12-30T18:10:00Z',
+  },
+  {
+    id: 1003,
+    type: 'REVENUE',
+    from: '2025-11-01',
+    to: '2025-12-31',
+    status: 'FAILED',
+    createdAt: '2025-12-31T07:25:00Z',
   },
 ];
