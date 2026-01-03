@@ -17,11 +17,13 @@ import LoyaltyCardsPage from './pages/LoyaltyCards/LoyaltyCardsPage';
 import TruckMaintenancePage from './pages/Trucks/TruckMaintenancePage';
 import IncidentDetailPage from './pages/Incidents/IncidentDetailPage';
 import {
+  Franchisee,
   Incident,
   IncidentSeverity,
   mockFocusedIncidentId,
   mockTruckIncidents,
   mockTrucks,
+  mockFranchisee,
 } from './mocks/dashboardData';
 import Header from './components/layout/Header';
 import theme from './theme';
@@ -50,6 +52,7 @@ const App = (): React.ReactElement => {
   const [view, setView] = React.useState<AppView>('landing');
   const [selectedIncidentId, setSelectedIncidentId] = React.useState<number | null>(mockFocusedIncidentId);
   const [incidents, setIncidents] = React.useState<Incident[]>(mockTruckIncidents);
+  const [franchiseeProfile, setFranchiseeProfile] = React.useState<Franchisee>(mockFranchisee);
 
   const assignedTruck = mockTrucks[0];
 
@@ -73,6 +76,8 @@ const App = (): React.ReactElement => {
     }
     return mockTrucks.find((truck) => truck.id === selectedIncident.truckId) ?? assignedTruck;
   }, [assignedTruck, selectedIncident]);
+
+  const franchiseeName = `${franchiseeProfile.firstName} ${franchiseeProfile.lastName}`.trim();
 
   const handleCreateIncident = (
     payload: { description: string; severity: IncidentSeverity },
@@ -102,6 +107,10 @@ const App = (): React.ReactElement => {
   const handleLogout = (): void => {
     setIsAuthenticated(false);
     setView('landing');
+  };
+
+  const handleUpdateFranchisee = (updatedProfile: Franchisee): void => {
+    setFranchiseeProfile(updatedProfile);
   };
 
   const handleNavigateToProfile = (): void => {
@@ -161,10 +170,6 @@ const App = (): React.ReactElement => {
     setView('incidentDetail');
   };
 
-  const handleNavigateToLandingPage = (): void => {
-    setView('landing');
-  };
-
   const handleBackToDashboard = (): void => {
     setView('dashboard');
   };
@@ -174,7 +179,9 @@ const App = (): React.ReactElement => {
     if (view === 'landing') {
       content = <LandingPage />;
     } else if (view === 'profile') {
-      content = <ProfilePage onBack={handleBackToDashboard} />;
+      content = (
+        <ProfilePage franchisee={franchiseeProfile} onBack={handleBackToDashboard} onUpdate={handleUpdateFranchisee} />
+      );
     } else if (view === 'franchiseTerms') {
       content = <FranchiseTermsPage onBack={handleBackToDashboard} />;
     } else if (view === 'franchiseApplications') {
@@ -245,7 +252,10 @@ const App = (): React.ReactElement => {
         onLogin={handleLogin}
         onLogout={handleLogout}
         onNavigateHome={isAuthenticated ? handleBackToDashboard : undefined}
-        onNavigateLanding={handleNavigateToLandingPage}
+        onNavigateProfile={isAuthenticated ? handleNavigateToProfile : undefined}
+        userLabel={isAuthenticated ? franchiseeName : undefined}
+        userAvatarUrl={isAuthenticated ? franchiseeProfile.avatarUrl : undefined}
+        userAccentColor={isAuthenticated ? franchiseeProfile.accentColor : undefined}
       />
       <Box component="main">{content}</Box>
     </ThemeProvider>

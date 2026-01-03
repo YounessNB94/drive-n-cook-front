@@ -43,8 +43,8 @@ interface HeroCard {
 }
 
 interface HeroContent {
-  badge: string;
   title: string;
+  tagline: string;
   subtitle: string;
   highlights: Highlight[];
   card: HeroCard;
@@ -112,81 +112,79 @@ const LandingPage = (): React.ReactElement => {
         }}
       >
         <Container maxWidth="lg">
-          <Grid container spacing={6} alignItems="center">
-            <Grid item xs={12} md={7}>
-              <Stack spacing={3}>
-                <Chip label={hero.badge} color="secondary" sx={{ width: 'fit-content' }} />
-                <Typography variant="h1">{hero.title}</Typography>
-                <Typography variant="h4" sx={{ color: 'rgba(255,255,255,0.85)' }}>
-                  {hero.subtitle}
-                </Typography>
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                  {hero.highlights?.map((item) => (
-                    <Stack
-                      key={item.label}
-                      direction="row"
-                      spacing={1}
-                      alignItems="center"
-                      sx={{ color: 'rgba(255,255,255,0.85)' }}
-                    >
-                      {highlightIcons[item.icon as HighlightIcon]}
-                      <Typography variant="body2">{item.label}</Typography>
-                    </Stack>
-                  ))}
-                </Stack>
-              </Stack>
-            </Grid>
-            <Grid item xs={12} md={5}>
-              <Card sx={{ bgcolor: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(14px)' }}>
-                <CardContent>
-                  <Typography variant="h5" gutterBottom>
-                    {hero.card?.title}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.75)', mb: 3 }}>
-                    {hero.card?.description}
-                  </Typography>
-                  <Stack spacing={1.5}>
-                    <Divider sx={{ borderColor: 'rgba(255,255,255,0.2)' }} />
-                    {hero.card?.details?.map((detail) => (
-                      <Typography key={detail} variant="body2">
-                        {detail}
-                      </Typography>
-                    ))}
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Grid>
-          </Grid>
-        </Container>
-      </Box>
-
-      <Container component="section" id="presentation" maxWidth="lg" sx={{ py: { xs: 8, md: 10 } }}>
-        <Grid container spacing={4}>
-          <Grid item xs={12} md={6}>
-            <Stack spacing={3}>
-              <Typography variant="h2">{presentation.title}</Typography>
-              <Typography variant="body1" color="text.secondary">
-                {presentation.description}
+          <Stack spacing={6} alignItems="center">
+            <Stack spacing={3} alignItems="center" textAlign="center" maxWidth={{ xs: '100%', md: '70%' }}>
+              <Typography variant="h1">{hero.title}</Typography>
+              <Typography variant="h5" sx={{ color: (theme) => theme.palette.secondary.light }}>
+                {hero.tagline}
               </Typography>
+              <Typography variant="h4" sx={{ color: 'rgba(255,255,255,0.85)' }}>
+                {hero.subtitle}
+              </Typography>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center">
+                {hero.highlights?.map((item) => (
+                  <Stack
+                    key={item.label}
+                    direction="row"
+                    spacing={1}
+                    alignItems="center"
+                    sx={{ color: 'rgba(255,255,255,0.85)' }}
+                  >
+                    {highlightIcons[item.icon as HighlightIcon]}
+                    <Typography variant="body2">{item.label}</Typography>
+                  </Stack>
+                ))}
+              </Stack>
             </Stack>
-          </Grid>
-          <Grid item xs={12} md={6}>
-            <Card>
+            <Card
+              sx={{
+                bgcolor: 'rgba(255,255,255,0.12)',
+                backdropFilter: 'blur(14px)',
+                width: '100%',
+                maxWidth: 720,
+                borderRadius: 3,
+                textAlign: 'left',
+              }}
+            >
               <CardContent>
-                <Stack spacing={2}>
-                  {presentation.bullets.map((bullet) => (
-                    <Stack key={bullet} direction="row" spacing={1.5} alignItems="flex-start">
-                      <Chip label="DNC" color="secondary" size="small" />
-                      <Typography variant="body2" color="text.secondary">
-                        {bullet}
-                      </Typography>
-                    </Stack>
+                <Typography
+                  variant="h5"
+                  gutterBottom
+                  sx={{ color: 'common.white', textAlign: 'center' }}
+                >
+                  {hero.card?.title}
+                </Typography>
+                <Typography
+                  variant="body2"
+                  sx={{ color: (theme) => theme.palette.secondary.light, mb: 3, fontWeight: 500 }}
+                >
+                  {hero.card?.description}
+                </Typography>
+                <Stack spacing={1.5}>
+                  <Divider sx={{ borderColor: 'rgba(255,255,255,0.2)' }} />
+                  {hero.card?.details?.map((detail) => (
+                    <Typography
+                      key={detail}
+                      variant="body2"
+                      sx={{ color: 'common.white' }}
+                    >
+                      {detail}
+                    </Typography>
                   ))}
                 </Stack>
               </CardContent>
             </Card>
-          </Grid>
-        </Grid>
+          </Stack>
+        </Container>
+      </Box>
+
+      <Container component="section" id="presentation" maxWidth="md" sx={{ py: { xs: 8, md: 10 } }}>
+        <Stack spacing={3} textAlign="center">
+          <Typography variant="h2">{presentation.title}</Typography>
+          <Typography variant="h5" color="text.secondary">
+            {presentation.description}
+          </Typography>
+        </Stack>
       </Container>
 
       <Container component="section" id="purpose" maxWidth="lg" sx={{ py: { xs: 8, md: 10 } }}>
@@ -280,7 +278,11 @@ const LandingPage = (): React.ReactElement => {
         </Grid>
       </Container>
 
-      <Box component="section" sx={{ bgcolor: 'primary.dark', color: 'primary.contrastText', py: { xs: 8, md: 10 } }}>
+      <Box
+        component="section"
+        id="testimonials"
+        sx={{ bgcolor: 'primary.dark', color: 'primary.contrastText', py: { xs: 8, md: 10 } }}
+      >
         <Container maxWidth="lg">
           <Stack spacing={2} textAlign="center" mb={4}>
             {testimonialsSection.title && <Typography variant="h2">{testimonialsSection.title}</Typography>}

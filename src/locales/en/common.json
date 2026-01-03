@@ -8,9 +8,11 @@
   },
   "navigation": {
     "home": "Home",
-    "advantages": "Benefits",
-    "roadmap": "Roadmap",
-    "docs": "Docs",
+    "presentation": "Who we are",
+    "purpose": "What it solves",
+    "steps": "How we support you",
+    "testimonials": "Franchisees",
+    "accountLabel": "Franchisee account",
     "login": "Log in",
     "signup": "Sign up",
     "logout": "Log out",
@@ -20,27 +22,35 @@
   },
   "landing": {
     "hero": {
-      "badge": "Organic food-truck franchise",
       "title": "Driv’n Cook",
-      "subtitle": "Join the gastronomic truck fleet that blends responsible sourcing, sleek design, and daily business coaching. You keep control of your pace, we provide the structure.",
+      "tagline": "Organic franchise rooted in Greater Paris",
+      "color": "Pick the accent color applied when no photo is available.",
       "highlights": [
         { "label": "15 years of food-truck expertise", "icon": "experience" },
         { "label": "Nationwide support", "icon": "network" },
         { "label": "Streamlined supply chain", "icon": "supply" }
       ],
-      "card": {
-        "title": "Your truck, your stage",
-        "description": "Open kitchen, warm counter, and premium equipment ready for lunch rushes and private events.",
+      "back": "Back to dashboard",
+      "uploadPhoto": "Upload a photo",
+      "removePhoto": "Remove photo",
+      "form": {
+        "title": "Your truck, your space",
+        "address": "Full address",
+        "photoUrl": "Photo / avatar link",
+        "accentColor": "Header icon color",
         "details": [
           "14 m² of modular workspace",
-          "Hybrid power with silent generator",
-          "Materials: light wood, brushed steel, amber LED lighting"
-        ]
+          "Hybrid power with silent generator"
+        ],
+        "updated": "Changes saved (mock).",
+        "avatar": "Provide a public (square) image URL to personalize the header avatar.",
+        "color": "Pick the accent color applied when no photo is available.",
+        "preview": "Live preview of what appears in the header."
       }
     },
     "presentation": {
       "title": "Who we are",
-      "description": "Driv'n Cook is a curated network of gourmet trucks. Franchisees operate independently while relying on a common operating system inspired by the Quarkus endpoints described in /doc.",
+      "description": "Driv'n Cook is a curated network of gourmet trucks. Franchisees operate independently while relying on a shared operating system tailored to their daily business needs.",
       "bullets": [
         "Operations and financial coaching informed by daily data",
         "Premium brand assets ready for local events",
@@ -419,12 +429,14 @@
       "headers": {
         "id": "ID",
         "customerRef": "Customer",
-        "code": "Code",
+        "avatar": "Upload a JPG or PNG (square ratio recommended) to customize the header avatar.",
         "points": "Points",
         "createdAt": "Created",
         "actions": "Actions"
       },
-      "empty": "No loyalty cards yet."
+      "save": "Save",
+      "back": "Back to dashboard",
+      "uploadPhoto": "Upload a photo"
     },
     "messages": {
       "created": "Loyalty card created (mock).",

@@ -23,6 +23,8 @@ export interface Franchisee {
   companyName: string;
   address: string;
   createdAt: string;
+  avatarUrl?: string;
+  accentColor?: string;
 }
 
 export interface FranchiseApplication {
@@ -231,6 +233,8 @@ export const mockFranchisee: Franchisee = {
   companyName: 'Camion Vert Paris Nord',
   address: '54 avenue du Front Populaire, 93210 Saint-Denis, France',
   createdAt: '2024-06-15T10:12:00Z',
+  avatarUrl: 'https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=crop&w=200&q=80',
+  accentColor: '#2F5D50',
 };
 
 export const mockApplications: FranchiseApplication[] = [

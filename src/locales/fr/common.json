@@ -8,9 +8,11 @@
   },
   "navigation": {
     "home": "Accueil",
-    "advantages": "Avantages",
-    "roadmap": "Feuille de route",
-    "docs": "Docs",
+    "presentation": "Qui sommes-nous",
+    "purpose": "À quoi ça sert",
+    "steps": "Comment on t'accompagne",
+    "testimonials": "Témoignages",
+    "accountLabel": "Compte franchisé",
     "login": "Connexion",
     "signup": "Inscription",
     "logout": "Déconnexion",
@@ -20,16 +22,16 @@
   },
   "landing": {
     "hero": {
-      "badge": "Franchise food-truck responsable",
       "title": "Driv’n Cook",
+      "tagline": "Franchise engagée ancrée en Île-de-France",
       "subtitle": "Rejoins la flotte gastronomique qui combine sourcing responsable, design travaillé et coaching business quotidien.",
       "highlights": [
         { "label": "15 ans d'expertise food-truck", "icon": "experience" },
-        { "label": "Support national", "icon": "network" },
-        { "label": "Chaîne supply optimisée", "icon": "supply" }
+        { "label": "Support basé en Île-de-France", "icon": "network" },
+        { "label": "Chaîne d'approvisionnement optimisée", "icon": "supply" }
       ],
       "card": {
-        "title": "Ton camion, ta scène",
+        "title": "Ton camion, ton espace",
         "description": "Cuisine ouverte, comptoir chaleureux et équipement premium pour le rush de midi comme les événements privés.",
         "details": [
           "14 m² d'espace modulable",
@@ -40,7 +42,7 @@
     },
     "presentation": {
       "title": "Qui sommes-nous ?",
-      "description": "Driv'n Cook rassemble des food-trucks gastronomiques qui partagent un même socle d'outils. Chaque franchisé reste autonome tout en s'appuyant sur la plateforme détaillée dans /doc.",
+      "description": "Driv'n Cook rassemble des food-trucks gastronomiques qui partagent un même socle d'outils. Chaque franchisé reste autonome tout en s'appuyant sur une plateforme d'accompagnement dédiée.",
       "bullets": [
         "Coaching opérationnel et financier guidé par les données",
         "Identité premium prête pour les événements locaux",
@@ -87,7 +89,7 @@
       "items": [
         {
           "title": "Rencontre",
-          "detail": "Partage ton projet, ton territoire cible et découvre notre modèle économique."
+          "detail": "Partage ton projet, ton secteur cible et découvre notre modèle économique."
         },
         {
           "title": "Signature & formation",
@@ -605,7 +607,8 @@
       "identity": "Identité",
       "contact": "Contact",
       "company": "Entreprise",
-      "address": "Adresse"
+      "address": "Adresse",
+      "personalization": "Personnalisation visuelle"
     },
     "fields": {
       "firstName": "Prénom",
@@ -613,15 +616,19 @@
       "email": "Email",
       "phone": "Téléphone",
       "companyName": "Société",
-      "address": "Adresse complète"
+      "address": "Adresse complète",
+      "accentColor": "Couleur de l'icône"
     },
     "helper": {
       "email": "L'email ne peut être modifié qu'en contactant le support.",
-      "updated": "Modifications sauvegardées (mock)."
+      "updated": "Modifications sauvegardées (mock).",
+      "color": "Choisis la teinte appliquée à l'icône lorsque l'image n'est pas fournie."
     },
     "cta": {
       "save": "Enregistrer",
-      "back": "Retour au tableau de bord"
+      "back": "Retour au tableau de bord",
+      "uploadPhoto": "Télécharger une photo",
+      "removePhoto": "Retirer la photo"
     }
   },
   "franchiseTerms": {

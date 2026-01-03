@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AppBar,
+  Avatar,
   Box,
   Button,
   Divider,
@@ -15,15 +16,17 @@ import {
 } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
+import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import logo from '../../assets/images/LogoDNC.svg';
 
 const navLinks: Array<{ key: string; href: string }> = [
   { key: 'navigation.home', href: '#hero' },
-  { key: 'navigation.advantages', href: '#purpose' },
-  { key: 'navigation.roadmap', href: '#roadmap' },
-  { key: 'navigation.docs', href: '#docs' },
+  { key: 'navigation.presentation', href: '#presentation' },
+  { key: 'navigation.purpose', href: '#purpose' },
+  { key: 'navigation.steps', href: '#roadmap' },
+  { key: 'navigation.testimonials', href: '#testimonials' },
 ];
 
 interface HeaderProps {
@@ -31,15 +34,28 @@ interface HeaderProps {
   onLogin: () => void;
   onLogout: () => void;
   onNavigateHome?: () => void;
-  onNavigateLanding?: () => void;
+  userLabel?: string;
+  onNavigateProfile?: () => void;
+  userAvatarUrl?: string;
+  userAccentColor?: string;
 }
 
-const Header = ({ isAuthenticated, onLogin, onLogout, onNavigateHome, onNavigateLanding }: HeaderProps): React.ReactElement => {
+const Header = ({
+  isAuthenticated,
+  onLogin,
+  onLogout,
+  onNavigateHome,
+  userLabel,
+  onNavigateProfile,
+  userAvatarUrl,
+  userAccentColor,
+}: HeaderProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const currentLang = i18n.language?.startsWith('en') ? 'en' : 'fr';
+  const profileLabel = userLabel ?? t('navigation.accountLabel');
 
   const handleLanguageToggle = (event: React.ChangeEvent<HTMLInputElement>) => {
     const nextLanguage = event.target.checked ? 'en' : 'fr';
@@ -66,11 +82,22 @@ const Header = ({ isAuthenticated, onLogin, onLogout, onNavigateHome, onNavigate
     }
   };
 
-  const handleNavigateLanding = (): void => {
-    if (onNavigateLanding) {
-      onNavigateLanding();
+  const handleNavigateProfile = (): void => {
+    if (onNavigateProfile) {
+      onNavigateProfile();
     }
   };
+
+  const avatarNode = userAvatarUrl ? (
+    <Avatar
+      src={userAvatarUrl}
+      alt={profileLabel}
+      sx={{ width: 32, height: 32 }}
+    />
+  ) : (
+    <AccountCircleOutlinedIcon sx={{ color: userAccentColor ?? theme.palette.primary.main }} />
+  );
+
 
   const languageSwitch = (
     <FormControlLabel
@@ -88,8 +115,31 @@ const Header = ({ isAuthenticated, onLogin, onLogout, onNavigateHome, onNavigate
     />
   );
 
+  const profileBadge = (
+    <Button
+      variant="text"
+      color="primary"
+      startIcon={avatarNode}
+      onClick={handleNavigateProfile}
+      disabled={!onNavigateProfile}
+      sx={{
+        fontWeight: 600,
+        textTransform: 'none',
+        border: '1px solid',
+        borderColor: userAccentColor ?? theme.palette.primary.main,
+        borderRadius: '999px',
+        pl: 1.5,
+        pr: 2,
+        color: userAccentColor ?? theme.palette.primary.main,
+      }}
+    >
+      {profileLabel}
+    </Button>
+  );
+
   const authButtons = isAuthenticated ? (
     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
+      {profileBadge}
       <Button variant="contained" color="secondary" onClick={onLogout}>
         {t('navigation.logout')}
       </Button>
@@ -117,13 +167,7 @@ const Header = ({ isAuthenticated, onLogin, onLogout, onNavigateHome, onNavigate
         }}
       >
         <Toolbar sx={{ justifyContent: 'space-between', gap: 2 }}>
-          <Box
-            display="flex"
-            alignItems="center"
-            gap={1.5}
-            sx={{ cursor: onNavigateLanding ? 'pointer' : 'default' }}
-            onClick={onNavigateLanding}
-          >
+          <Box display="flex" alignItems="center" gap={1.5}>
             <Box
               component="img"
               src={logo}
@@ -143,11 +187,6 @@ const Header = ({ isAuthenticated, onLogin, onLogout, onNavigateHome, onNavigate
           {isDesktop ? (
             <Stack direction="row" spacing={3} alignItems="center">
               {!isAuthenticated && renderNavButtons()}
-              {isAuthenticated && onNavigateLanding && (
-                <Button variant="text" color="primary" onClick={handleNavigateLanding}>
-                  {t('navigation.home')}
-                </Button>
-              )}
               {languageSwitch}
               {isAuthenticated && onNavigateHome && (
                 <Button variant="outlined" color="primary" onClick={handleNavigateDashboard}>
@@ -179,20 +218,6 @@ const Header = ({ isAuthenticated, onLogin, onLogout, onNavigateHome, onNavigate
                   {t(key)}
                 </Button>
               ))}
-            {isAuthenticated && onNavigateLanding && (
-              <Button
-                variant="text"
-                color="primary"
-                onClick={() => {
-                  handleNavigateLanding();
-                  handleDrawerToggle();
-                }}
-                sx={{ justifyContent: 'flex-start' }}
-                fullWidth
-              >
-                {t('navigation.home')}
-              </Button>
-            )}
             {isAuthenticated && onNavigateHome && (
               <Button
                 variant="outlined"
