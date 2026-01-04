@@ -6,6 +6,7 @@
     "ctaPrimary": "Créer mon compte",
     "ctaSecondary": "Déjà franchisé ? Connexion"
   },
+      "confirmationHelper": "La commande est créée en brouillon sans entrepôt. Ajoute les articles puis choisis l'entrepôt lors de la validation.",
   "navigation": {
     "home": "Accueil",
     "presentation": "Qui sommes-nous",
@@ -229,25 +230,30 @@
     "messages": {
       "empty": "Aucune vente pour ce filtre.",
       "exportSuccess": "Export CSV prêt (mock).",
-      "refresh": "Données rafraîchies (mock)."
+      "refresh": "Données rafraîchies (mock).",
+      "fetchError": "Impossible de charger les ventes pour le moment.",
+      "menuItemsError": "Impossible de charger les plats pour le filtre."
     }
   },
     "customerOrders": {
       "title": "Commandes clients",
-      "subtitle": "Simule GET /customer-orders, POST /customer-orders, PATCH /customer-orders/{orderId} et POST /customer-orders/{orderId}/items avec des données mockées.",
+      "subtitle": "Exploite GET /customer-orders, POST /customer-orders, PATCH /customer-orders/{orderId} et POST /customer-orders/{orderId}/items directement via l’API.",
       "cta": {
         "back": "Retour",
         "refresh": "Rafraîchir",
         "create": "Créer la commande",
+        "newOrder": "Nouvelle commande",
         "select": "Gérer cette commande",
         "clear": "Fermer la sélection",
         "addItem": "Ajouter un article",
         "removeItem": "Supprimer",
-        "updateStatus": "Mettre à jour"
+        "updateStatus": "Mettre à jour",
+        "markReady": "Passer en prête",
+        "cancel": "Annuler"
       },
       "creation": {
         "title": "Nouvelle commande",
-        "description": "Précise le type de commande et, si besoin, rattache une carte fidélité avant de reproduire POST /customer-orders.",
+        "description": "Précise le type de commande et, si besoin, rattache une carte fidélité; la page envoie POST /customer-orders.",
         "typeLabel": "Type de commande",
         "typePlaceholder": "Choisir un type",
         "loyaltyLabel": "Carte fidélité (optionnel)",
@@ -279,11 +285,12 @@
             "actions": "Actions"
           },
           "empty": "Aucune ligne pour le moment."
-        }
+        },
+        "loading": "Chargement des lignes..."
       },
       "status": {
         "title": "Statut & paiement",
-        "description": "PATCH /customer-orders/{orderId} permet d’ajuster le statut ou le paiement.",
+        "description": "PATCH /customer-orders/{orderId} permet d’ajuster le statut et/ou le paiement.",
         "statusLabel": "Statut",
         "statusPlaceholder": "Choisir un statut",
         "paidLabel": "Commande réglée",
@@ -306,7 +313,8 @@
           "totals": "Totaux",
           "updatedAt": "Mis à jour",
           "actions": "Actions"
-        }
+        },
+        "empty": "Aucune commande à afficher pour le moment."
       },
       "totals": {
         "title": "Totaux",
@@ -329,12 +337,33 @@
         "POINTS": "Points"
       },
       "messages": {
-        "created": "Commande créée (mock).",
-        "items": "Article ajouté (mock).",
-        "itemRemoved": "Article supprimé (mock).",
-        "statusUpdated": "Statut mis à jour (mock).",
-        "refresh": "Commandes rafraîchies (mock).",
-        "selectOrder": "Sélectionne d’abord une commande."
+        "created": "Commande créée.",
+        "items": "Ligne ajoutée.",
+        "itemRemoved": "Ligne supprimée.",
+        "statusUpdated": "Commande mise à jour.",
+        "refresh": "Données rafraîchies.",
+        "selectOrder": "Sélectionne d’abord une commande.",
+        "error": "Impossible de terminer cette action. Réessaie dans un instant.",
+        "loadError": "Impossible de charger les commandes clients. Réessaie plus tard."
+      },
+      "dialog": {
+        "currentStatus": "Statut actuel",
+        "unpaidHelper": "Marque la commande comme réglée pour activer le bouton Prête."
+      },
+      "createPage": {
+        "title": "Nouvelle commande",
+        "subtitle": "Ajoute des articles à la commande fraîchement créée puis lance la préparation.",
+        "info": {
+          "title": "Résumé de la commande"
+        },
+        "cta": {
+          "finish": "Passer en préparation",
+          "back": "Retour aux commandes"
+        },
+        "messages": {
+          "ready": "Commande envoyée en préparation.",
+          "missingOrder": "Impossible de trouver cette commande."
+        }
       }
     },
   "revenues": {
@@ -377,36 +406,16 @@
   },
   "loyaltyCards": {
     "title": "Cartes de fidélité",
-    "subtitle": "Reproduis POST /loyalty-cards, GET /loyalty-cards/{cardId} et GET /loyalty-cards?code=XYZ avec des données mock (voir doc/endpoints.md).",
+    "subtitle": "Consulte et crée les cartes via GET /loyalty-cards, POST /loyalty-cards, GET /loyalty-cards/{cardId} et GET /loyalty-cards?code=XYZ directement via l’API (voir doc/endpoints.md).",
     "cta": {
       "back": "Retour",
       "refresh": "Rafraîchir",
-      "create": "Créer la carte",
+      "create": "Nouvelle carte",
       "select": "Consulter cette carte",
-      "clear": "Fermer le détail",
-      "search": "Rechercher",
-      "reset": "Réinitialiser"
+      "clear": "Fermer le détail"
     },
     "creation": {
-      "title": "Créer une carte fidélité",
-      "description": "POST /loyalty-cards ne demande que customerRef. Les points démarrent à 0.",
-      "customerRefLabel": "Référence client",
-      "customerRefPlaceholder": "Nom, téléphone ou email",
-      "submit": "Créer",
-      "validation": {
-        "customerRef": "Merci d’indiquer un libellé pour identifier le client."
-      }
-    },
-    "search": {
-      "title": "Recherche rapide par code",
-      "description": "Simule GET /loyalty-cards?code=XYZ pour rattacher une carte à une commande.",
-      "codeLabel": "Scanner ou saisir le code",
-      "placeholder": "ex. NINA-3382",
-      "helper": "Les codes simulent les valeurs QR/barcode stockées sur chaque carte.",
-      "noResult": "Aucune carte ne correspond à ce code.",
-      "validation": {
-        "code": "Merci de saisir un code avant de lancer la recherche."
-      }
+      "description": "Clique sur \"Nouvelle carte\" : l’API génère automatiquement la référence client et le code, avec un solde initial à 0 point."
     },
     "details": {
       "title": "Détail de la carte",
@@ -414,29 +423,32 @@
       "points": "Solde de points",
       "code": "Code",
       "helper": "Sélectionne une carte pour afficher le détail.",
-      "link": "Utiliser pour une commande"
+      "link": "Utiliser pour une commande",
+      "loading": "Chargement du détail de la carte..."
     },
     "table": {
       "title": "Cartes existantes",
       "headers": {
         "id": "ID",
-        "customerRef": "Client",
         "code": "Code",
         "points": "Points",
         "createdAt": "Créée",
         "actions": "Actions"
       },
-      "empty": "Aucune carte fidélité pour l’instant."
+      "empty": "Aucune carte fidélité pour l’instant.",
+      "loading": "Chargement des cartes de fidélité..."
     },
     "messages": {
-      "created": "Carte fidélité créée (mock).",
-      "refresh": "Cartes rafraîchies (mock).",
-      "searchReady": "Recherche prête (mock)."
+      "created": "Carte fidélité créée.",
+      "refresh": "Liste mise à jour.",
+      "loadError": "Impossible de charger les cartes pour le moment.",
+      "detailError": "Impossible de charger le détail de cette carte.",
+      "createError": "Impossible de créer la carte. Réessaie dans un instant."
     }
   },
   "truck": {
     "title": "Camion, incidents & maintenance",
-    "subtitle": "Reproduis GET /trucks/me, GET /trucks/{truckId}/incidents, GET /trucks/{truckId}/maintenance-records et POST /trucks/{truckId}/incidents en mode mock (voir doc/endpoints.md).",
+    "subtitle": "Consulte GET /trucks/me, GET /trucks/{truckId}/incidents, GET /trucks/{truckId}/maintenance-records et crée des incidents via POST /trucks/{truckId}/incidents.",
     "cta": {
       "back": "Retour",
       "refresh": "Rafraîchir",
@@ -456,16 +468,12 @@
       "formTitle": "Déclarer un incident",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "ex. Alerte frigo pendant le service",
-      "severityLabel": "Gravité",
-      "severityPlaceholder": "Choisir une gravité",
       "submit": "Créer l’incident",
       "table": {
         "headers": {
           "description": "Description",
-          "severity": "Gravité",
           "status": "Statut",
           "createdAt": "Créé le",
-          "resolvedAt": "Résolu le",
           "actions": "Actions"
         },
         "empty": "Aucun incident déclaré."
@@ -497,18 +505,14 @@
         "RESOLVED": "Résolu"
       }
     },
-    "severity": {
-      "LOW": "Faible",
-      "MEDIUM": "Moyenne",
-      "HIGH": "Élevée"
-    },
     "validation": {
-      "description": "Merci de décrire l’incident avant de l’enregistrer.",
-      "severity": "Choisir une gravité."
+      "description": "Merci de décrire l’incident avant de l’enregistrer."
     },
     "messages": {
-      "incidentCreated": "Incident enregistré (mock).",
-      "refresh": "Données camion rafraîchies (mock)."
+      "incidentCreated": "Incident enregistré avec succès.",
+      "incidentCreateFailed": "Impossible d'enregistrer l'incident. Réessaie dans un instant.",
+      "refresh": "Données camion mises à jour.",
+      "loadFailed": "Impossible de charger les informations camion. Réessaie plus tard."
     }
   },
   "incidentDetail": {
@@ -522,10 +526,7 @@
     "incident": {
       "description": "Description",
       "status": "Statut",
-      "severity": "Sévérité",
-      "createdAt": "Ouverture",
-      "resolvedAt": "Clôture",
-      "lastUpdate": "Dernière mise à jour"
+      "createdAt": "Ouverture"
     },
     "truck": {
       "title": "Camion concerné",
@@ -535,9 +536,7 @@
     },
     "timeline": {
       "title": "Frise",
-      "created": "Incident ouvert",
-      "resolved": "Incident résolu",
-      "pending": "Résolution en attente"
+      "created": "Incident ouvert"
     },
     "messages": {
       "missing": "Incident introuvable (mock).",
@@ -590,10 +589,13 @@
     },
     "messages": {
       "empty": "Aucun rapport pour l’instant.",
-      "created": "Rapport demandé (mock).",
-      "download": "Téléchargement du PDF (mock)...",
-      "failed": "Échec de génération (mock).",
-      "refresh": "Liste rafraîchie (mock)."
+      "created": "Rapport demandé.",
+      "download": "Téléchargement lancé.",
+      "failed": "Échec de génération.",
+      "refresh": "Liste rafraîchie.",
+      "retry": "Rapport relancé.",
+      "fetchError": "Impossible de charger les rapports. Réessaie dans un instant.",
+      "actionError": "L’action a échoué. Merci de réessayer."
     },
     "actions": {
       "download": "Télécharger",
@@ -732,7 +734,7 @@
   },
   "supplyOrders": {
     "title": "Commandes d’approvisionnement",
-    "subtitle": "Écrans mockés alignés avec GET/POST/PATCH décrits dans doc/endpoints.md (SupplyOrder + SupplyOrderItem).",
+    "subtitle": "Écrans connectés alignés sur les endpoints GET/POST/PATCH (SupplyOrder + SupplyOrderItem).",
     "cta": {
       "back": "Retour au tableau de bord",
       "new": "Nouvelle commande",
@@ -770,7 +772,7 @@
       "validation": {
         "warehouseRequired": "Merci de choisir un entrepôt avant de créer la commande."
       },
-      "success": "Commande créée (mock)."
+      "success": "Commande créée."
     },
     "items": {
       "title": "Gérer les lignes",
@@ -780,6 +782,9 @@
         "unit": "Unité",
         "quantity": "Quantité"
       },
+      "loadError": "Impossible de charger les lignes pour cette commande.",
+      "noWarehouse": "Assigne un entrepôt de retrait avant d'ajouter des lignes.",
+      "inventoryFallback": "Article #{{id}}",
       "add": {
         "inventoryLabel": "Article entrepôt",
         "inventoryPlaceholder": "Choisir un article",
@@ -793,7 +798,7 @@
       "update": {
         "quantityLabel": "Quantité"
       },
-      "success": "Lignes mises à jour (mock)."
+      "success": "Lignes mises à jour."
     },
     "metadata": {
       "title": "Mettre à jour la commande",
@@ -802,18 +807,34 @@
       "paymentSwitch": "Commande réglée",
       "paymentMethodLabel": "Méthode de paiement",
       "paymentRefLabel": "Référence",
+      "paymentMethodPlaceholder": "Choisir une méthode",
       "submit": "Enregistrer",
       "cancel": "Annuler",
       "validation": {
         "warehouseRequired": "Sélectionner un entrepôt.",
         "paymentMethodRequired": "Choisir une méthode lorsque la commande est payée."
       },
-      "success": "Commande mise à jour (mock)."
+      "success": "Commande mise à jour.",
+      "availability": {
+        "helper": "Seuls les entrepôts avec assez de stock restent sélectionnables.",
+        "loading": "Vérification de la disponibilité des entrepôts…",
+        "fetchError": "Impossible de vérifier la disponibilité pour le moment.",
+        "sufficient": "Stock OK",
+        "insufficient": "Stock insuffisant",
+        "unavailable": "Non disponible",
+        "none": "Aucun entrepôt ne couvre encore les quantités demandées."
+      }
+    },
+    "messages": {
+      "empty": "Aucune commande d’approvisionnement pour l’instant.",
+      "refresh": "Liste rafraîchie.",
+      "fetchError": "Impossible de charger les commandes. Réessaie plus tard.",
+      "actionError": "L’action a échoué. Merci de réessayer."
     }
   },
   "appointments": {
     "title": "Rendez-vous",
-    "subtitle": "Planification mockée conforme à POST /appointments et PATCH /appointments/{id} (cf. doc/endpoints.md).",
+    "subtitle": "Écran connecté aligné sur GET/POST/PATCH /appointments (cf. doc/endpoints.md).",
     "cta": {
       "back": "Retour au tableau de bord",
       "new": "Planifier un rendez-vous",
@@ -841,8 +862,13 @@
     },
     "messages": {
       "empty": "Aucun rendez-vous pour l’instant.",
-      "created": "Rendez-vous créé (mock).",
-      "updated": "Rendez-vous mis à jour (mock)."
+      "created": "Rendez-vous créé.",
+      "updated": "Rendez-vous mis à jour.",
+      "fetchError": "Impossible de charger les rendez-vous. Réessaie plus tard.",
+      "createError": "Impossible de créer le rendez-vous. Merci de réessayer.",
+      "updateError": "Impossible de mettre à jour le rendez-vous. Merci de réessayer.",
+      "supplyOrderFallback": "Commande #{{id}}",
+      "truckFallback": "Camion #{{id}}"
     },
     "create": {
       "title": "Planifier un rendez-vous",
@@ -909,6 +935,11 @@
     },
     "create": {
       "title": "Ajouter un plat",
+      "inventoryLabel": "Ingrédient entrepôt",
+      "inventoryPlaceholder": "Choisir un ingrédient",
+      "inventoryLoading": "Chargement des ingrédients…",
+      "inventoryEmpty": "Aucun ingrédient disponible.",
+      "alreadyInMenu": "Déjà dans le menu",
       "nameLabel": "Nom",
       "priceLabel": "Prix (EUR)",
       "pointsLabel": "Prix fidélité (optionnel)",
@@ -929,17 +960,27 @@
     "validation": {
       "name": "Merci de saisir un nom.",
       "price": "Le prix doit être supérieur à 0.",
-      "points": "Le prix points doit être supérieur à 0."
+      "points": "Le prix points doit être supérieur à 0.",
+      "inventory": "Sélectionne un ingrédient d'entrepôt avant d'ajouter le plat."
     },
     "messages": {
       "menuMissing": "Crée un menu avant de gérer les plats.",
-      "menuCreated": "Menu créé (mock).",
-      "statusUpdated": "Statut du menu mis à jour (mock).",
-      "itemsRefreshed": "Plats rafraîchis (mock).",
-      "itemCreated": "Plat ajouté (mock).",
-      "itemUpdated": "Plat mis à jour (mock).",
-      "itemDeleted": "Plat supprimé (mock).",
-      "availabilityUpdated": "Disponibilité mise à jour (mock)."
+      "menuCreated": "Menu créé.",
+      "menuCreateError": "Impossible de créer le menu pour l'instant.",
+      "statusUpdated": "Statut du menu mis à jour.",
+      "statusUpdateError": "Impossible de mettre à jour le statut du menu.",
+      "itemsRefreshed": "Menu actualisé.",
+      "fetchError": "Impossible de charger le menu pour le moment.",
+      "itemsFetchError": "Impossible de charger les plats du menu.",
+      "inventoryFetchError": "Impossible de charger les ingrédients des entrepôts.",
+      "itemCreated": "Plat ajouté.",
+      "itemCreateError": "Impossible d'ajouter le plat.",
+      "itemUpdated": "Plat mis à jour.",
+      "itemUpdateError": "Impossible de mettre à jour le plat.",
+      "itemDeleted": "Plat supprimé.",
+      "itemDeleteError": "Impossible de supprimer le plat.",
+      "availabilityUpdated": "Disponibilité mise à jour.",
+      "availabilityUpdateError": "Impossible de mettre à jour la disponibilité."
     }
   }
 }

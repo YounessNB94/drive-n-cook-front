@@ -14,7 +14,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { Incident, IncidentSeverity, IncidentStatus, Truck, TruckStatus } from '../../mocks/dashboardData';
+import { Incident, IncidentStatus, Truck, TruckStatus } from '../../types/api';
 
 interface IncidentDetailPageProps {
   incident?: Incident | null;
@@ -22,12 +22,6 @@ interface IncidentDetailPageProps {
   onBack: () => void;
   onOpenTruck: () => void;
 }
-
-const severityColorMap: Record<IncidentSeverity, 'default' | 'info' | 'warning' | 'error'> = {
-  LOW: 'info',
-  MEDIUM: 'warning',
-  HIGH: 'error',
-};
 
 const statusColorMap: Record<IncidentStatus, 'default' | 'warning' | 'success'> = {
   OPEN: 'default',
@@ -60,17 +54,7 @@ const IncidentDetailPage = ({ incident, truck, onBack, onOpenTruck }: IncidentDe
     if (!incident) {
       return [] as Array<{ key: string; label: string; date?: string }>;
     }
-    const entries: Array<{ key: string; label: string; date?: string }> = [
-      { key: 'created', label: t('incidentDetail.timeline.created'), date: incident.createdAt },
-    ];
-
-    if (incident.resolvedAt) {
-      entries.push({ key: 'resolved', label: t('incidentDetail.timeline.resolved'), date: incident.resolvedAt });
-    } else {
-      entries.push({ key: 'pending', label: t('incidentDetail.timeline.pending'), date: incident.createdAt });
-    }
-
-    return entries;
+    return [{ key: 'created', label: t('incidentDetail.timeline.created'), date: incident.createdAt }];
   }, [incident, t]);
 
   const handleRefresh = (): void => {
@@ -92,9 +76,6 @@ const IncidentDetailPage = ({ incident, truck, onBack, onOpenTruck }: IncidentDe
               <Button variant="contained" onClick={onBack}>
                 {t('incidentDetail.cta.back')}
               </Button>
-              <Button variant="outlined" onClick={handleRefresh}>
-                {t('incidentDetail.cta.refresh')}
-              </Button>
             </Stack>
           </Stack>
           <Snackbar open={snackbar.open} autoHideDuration={3500} onClose={handleSnackbarClose} message={snackbar.message} />
@@ -115,12 +96,6 @@ const IncidentDetailPage = ({ incident, truck, onBack, onOpenTruck }: IncidentDe
             <Button variant="text" onClick={onBack}>
               {t('incidentDetail.cta.back')}
             </Button>
-            <Button variant="outlined" color="secondary" onClick={handleRefresh}>
-              {t('incidentDetail.cta.refresh')}
-            </Button>
-            <Button variant="contained" color="primary" onClick={onOpenTruck}>
-              {t('incidentDetail.cta.openTruck')}
-            </Button>
           </Stack>
         </Stack>
 
@@ -140,35 +115,11 @@ const IncidentDetailPage = ({ incident, truck, onBack, onOpenTruck }: IncidentDe
                       size="small"
                     />
                   </Stack>
-                  {incident.severity && (
-                    <Stack direction="row" spacing={1.5} alignItems="center">
-                      <Typography variant="body2" color="text.secondary">
-                        {t('incidentDetail.incident.severity')}
-                      </Typography>
-                      <Chip
-                        label={t(`truck.severity.${incident.severity}`)}
-                        color={severityColorMap[incident.severity]}
-                        size="small"
-                      />
-                    </Stack>
-                  )}
                   <Stack direction="row" spacing={1}>
                     <Typography variant="body2" color="text.secondary">
                       {t('incidentDetail.incident.createdAt')}:
                     </Typography>
                     <Typography variant="body2">{formatDate(incident.createdAt)}</Typography>
-                  </Stack>
-                  <Stack direction="row" spacing={1}>
-                    <Typography variant="body2" color="text.secondary">
-                      {t('incidentDetail.incident.resolvedAt')}:
-                    </Typography>
-                    <Typography variant="body2">{formatDate(incident.resolvedAt)}</Typography>
-                  </Stack>
-                  <Stack direction="row" spacing={1}>
-                    <Typography variant="body2" color="text.secondary">
-                      {t('incidentDetail.incident.lastUpdate')}:
-                    </Typography>
-                    <Typography variant="body2">{formatDate(incident.resolvedAt ?? incident.createdAt)}</Typography>
                   </Stack>
                 </Stack>
               </CardContent>

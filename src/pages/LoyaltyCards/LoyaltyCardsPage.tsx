@@ -6,7 +6,12 @@ import {
   Card,
   CardContent,
   CardHeader,
+  CircularProgress,
   Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   Snackbar,
   Stack,
@@ -15,38 +20,37 @@ import {
   TableCell,
   TableHead,
   TableRow,
-  TextField,
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { LoyaltyCard, mockLoyaltyCards } from '../../mocks/dashboardData';
 import PageHeader from '../../components/common/PageHeader';
+import { loyaltyCardsApi } from '../../services/api';
+import { LoyaltyCard } from '../../types/api';
 
 interface LoyaltyCardsPageProps {
   onBack: () => void;
 }
 
-const generateCardCode = (customerRef: string): string => {
-  const sanitized = customerRef.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-  const prefix = sanitized.slice(0, 5) || 'CARD';
-  const randomDigits = Math.floor(1000 + Math.random() * 9000);
-  return `${prefix}-${randomDigits}`;
-};
-
 const LoyaltyCardsPage = ({ onBack }: LoyaltyCardsPageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('fr') ? 'fr-FR' : 'en-US';
 
-  const [cards, setCards] = React.useState<LoyaltyCard[]>(mockLoyaltyCards);
+  const [cards, setCards] = React.useState<LoyaltyCard[]>([]);
+  const [listLoading, setListLoading] = React.useState(false);
+  const [listError, setListError] = React.useState('');
   const [selectedCardId, setSelectedCardId] = React.useState<number | null>(null);
-  const [creationRef, setCreationRef] = React.useState('');
-  const [creationError, setCreationError] = React.useState('');
-  const [searchCode, setSearchCode] = React.useState('');
-  const [searchError, setSearchError] = React.useState('');
-  const [searchFeedback, setSearchFeedback] = React.useState('');
+  const [selectedCardDetails, setSelectedCardDetails] = React.useState<LoyaltyCard | null>(null);
+  const [detailLoading, setDetailLoading] = React.useState(false);
+  const [detailError, setDetailError] = React.useState('');
+  const [detailDialogOpen, setDetailDialogOpen] = React.useState(false);
+  const [creationLoading, setCreationLoading] = React.useState(false);
   const [snackbar, setSnackbar] = React.useState<{ open: boolean; message: string }>({ open: false, message: '' });
 
-  const selectedCard = cards.find((card) => card.id === selectedCardId) ?? null;
+  const cardFromList = React.useMemo(
+    () => cards.find((card) => card.id === selectedCardId) ?? null,
+    [cards, selectedCardId],
+  );
+  const cardToDisplay = selectedCardDetails ?? cardFromList;
 
   const formatDate = (isoDate: string): string =>
     new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(isoDate));
@@ -55,56 +59,108 @@ const LoyaltyCardsPage = ({ onBack }: LoyaltyCardsPageProps): React.ReactElement
     setSnackbar({ open: false, message: '' });
   };
 
+  const upsertCardInList = React.useCallback((incomingCard: LoyaltyCard) => {
+    setCards((prev) => {
+      const exists = prev.some((card) => card.id === incomingCard.id);
+      if (exists) {
+        return prev.map((card) => (card.id === incomingCard.id ? incomingCard : card));
+      }
+      return [incomingCard, ...prev];
+    });
+  }, []);
+
+  const loadCards = React.useCallback(
+    async (options?: { withNotice?: boolean }) => {
+      setListLoading(true);
+      setListError('');
+      try {
+        const data = await loyaltyCardsApi.list();
+        setCards(data);
+        setSelectedCardId((previous) => {
+          if (previous === null) {
+            return previous;
+          }
+          const stillExists = data.some((card) => card.id === previous);
+          if (!stillExists) {
+            setSelectedCardDetails(null);
+            setDetailError('');
+            setDetailDialogOpen(false);
+            return null;
+          }
+          return previous;
+        });
+        if (options?.withNotice) {
+          setSnackbar({ open: true, message: t('loyaltyCards.messages.refresh') });
+        }
+      } catch (error) {
+        console.error(error);
+        setListError(t('loyaltyCards.messages.loadError'));
+      } finally {
+        setListLoading(false);
+      }
+    },
+    [t],
+  );
+
+  React.useEffect(() => {
+    void loadCards();
+  }, [loadCards]);
+
+  const fetchCardDetails = React.useCallback(
+    async (cardId: number) => {
+      setDetailLoading(true);
+      setDetailError('');
+      try {
+        const detail = await loyaltyCardsApi.getById(cardId);
+        setSelectedCardDetails(detail);
+        upsertCardInList(detail);
+      } catch (error) {
+        console.error(error);
+        setDetailError(t('loyaltyCards.messages.detailError'));
+      } finally {
+        setDetailLoading(false);
+      }
+    },
+    [t, upsertCardInList],
+  );
+
   const handleRefresh = (): void => {
-    setSnackbar({ open: true, message: t('loyaltyCards.messages.refresh') });
+    void loadCards({ withNotice: true });
   };
 
-  const handleCreationSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    const trimmed = creationRef.trim();
-    if (!trimmed) {
-      setCreationError(t('loyaltyCards.creation.validation.customerRef'));
-      return;
+  const handleCreateCard = async (): Promise<void> => {
+    setCreationLoading(true);
+    try {
+      const created = await loyaltyCardsApi.create({});
+      upsertCardInList(created);
+      setSelectedCardId(created.id);
+      setSelectedCardDetails(created);
+      setDetailError('');
+      setDetailDialogOpen(true);
+      setSnackbar({ open: true, message: t('loyaltyCards.messages.created') });
+    } catch (error) {
+      console.error(error);
+      setSnackbar({ open: true, message: t('loyaltyCards.messages.createError') });
+    } finally {
+      setCreationLoading(false);
     }
-
-    const now = new Date().toISOString();
-    const newCard: LoyaltyCard = {
-      id: Date.now(),
-      customerRef: trimmed,
-      code: generateCardCode(trimmed),
-      pointsBalance: 0,
-      createdAt: now,
-    };
-
-    setCards((prev) => [newCard, ...prev]);
-    setCreationRef('');
-    setCreationError('');
-    setSelectedCardId(newCard.id);
-    setSnackbar({ open: true, message: t('loyaltyCards.messages.created') });
   };
 
-  const handleSearchSubmit = (event: React.FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    const trimmed = searchCode.trim();
-    if (!trimmed) {
-      setSearchError(t('loyaltyCards.search.validation.code'));
-      setSearchFeedback('');
+  const handleSelectCard = (cardId: number): void => {
+    if (cardId === selectedCardId && detailDialogOpen) {
+      handleClearSelection();
       return;
     }
-
-    const match = cards.find((card) => card.code.toLowerCase() === trimmed.toLowerCase());
-    setSearchError('');
-    if (match) {
-      setSelectedCardId(match.id);
-      setSearchFeedback(t('loyaltyCards.cta.select'));
-    } else {
-      setSearchFeedback(t('loyaltyCards.search.noResult'));
-    }
+    setSelectedCardId(cardId);
+    setDetailDialogOpen(true);
+    void fetchCardDetails(cardId);
   };
 
   const handleClearSelection = (): void => {
     setSelectedCardId(null);
-    setSearchFeedback('');
+    setSelectedCardDetails(null);
+    setDetailError('');
+    setDetailDialogOpen(false);
   };
 
   return (
@@ -116,113 +172,39 @@ const LoyaltyCardsPage = ({ onBack }: LoyaltyCardsPageProps): React.ReactElement
           backLabel={t('loyaltyCards.cta.back')}
           onBack={onBack}
           actions={
-            <Button variant="outlined" color="secondary" onClick={handleRefresh}>
+            <Button variant="outlined" color="secondary" onClick={handleRefresh} disabled={listLoading}>
               {t('loyaltyCards.cta.refresh')}
             </Button>
           }
         />
 
-        <Grid container spacing={3} mb={3}>
-          <Grid item xs={12} md={6}>
-            <Card component="form" onSubmit={handleCreationSubmit}>
-              <CardHeader
-                title={t('loyaltyCards.creation.title')}
-                subheader={t('loyaltyCards.creation.description')}
-              />
-              <CardContent>
-                <Stack spacing={2}>
-                  <TextField
-                    label={t('loyaltyCards.creation.customerRefLabel')}
-                    placeholder={t('loyaltyCards.creation.customerRefPlaceholder')}
-                    value={creationRef}
-                    onChange={(event) => setCreationRef(event.target.value)}
-                    error={Boolean(creationError)}
-                    helperText={creationError || ' '}
-                    fullWidth
-                  />
-                  <Button type="submit" variant="contained">
-                    {t('loyaltyCards.creation.submit')}
-                  </Button>
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          <Grid item xs={12} md={6}>
-            <Card component="form" onSubmit={handleSearchSubmit}>
-              <CardHeader
-                title={t('loyaltyCards.search.title')}
-                subheader={t('loyaltyCards.search.description')}
-              />
-              <CardContent>
-                <Stack spacing={2}>
-                  <TextField
-                    label={t('loyaltyCards.search.codeLabel')}
-                    placeholder={t('loyaltyCards.search.placeholder')}
-                    value={searchCode}
-                    onChange={(event) => setSearchCode(event.target.value)}
-                    error={Boolean(searchError)}
-                    helperText={searchError || t('loyaltyCards.search.helper')}
-                  />
-                  <Stack direction="row" spacing={2}>
-                    <Button type="submit" variant="contained">
-                      {t('loyaltyCards.cta.search')}
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outlined"
-                      onClick={() => {
-                        setSearchCode('');
-                        setSearchError('');
-                        setSearchFeedback('');
-                      }}
-                    >
-                      {t('loyaltyCards.cta.reset')}
-                    </Button>
-                  </Stack>
-                  {searchFeedback && (
-                    <Typography variant="body2" color="text.secondary">
-                      {searchFeedback}
-                    </Typography>
-                  )}
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+        <Box mb={3} display="flex" flexDirection={{ xs: 'column', sm: 'row' }} gap={2} alignItems={{ sm: 'center' }}>
+          <Typography variant="body2" color="text.secondary" flex={1}>
+            {t('loyaltyCards.creation.description')}
+          </Typography>
+          <Button variant="contained" onClick={handleCreateCard} disabled={creationLoading}>
+            {t('loyaltyCards.cta.create')}
+          </Button>
+        </Box>
 
         <Grid container spacing={3} mb={4}>
-          <Grid item xs={12} md={4}>
-            <Card>
-              <CardHeader title={t('loyaltyCards.details.title')} />
-              <CardContent>
-                {selectedCard ? (
-                  <Stack spacing={1.5}>
-                    <Typography variant="subtitle1">{selectedCard.customerRef}</Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {t('loyaltyCards.details.code')}: {selectedCard.code}
-                    </Typography>
-                    <Typography variant="h6">
-                      {selectedCard.pointsBalance.toLocaleString(locale)} pts
-                    </Typography>
-                    <Typography variant="caption" color="text.secondary">
-                      {t('loyaltyCards.details.createdAt')}: {formatDate(selectedCard.createdAt)}
-                    </Typography>
-                    <Button variant="text" onClick={handleClearSelection}>
-                      {t('loyaltyCards.cta.clear')}
-                    </Button>
-                  </Stack>
-                ) : (
-                  <Alert severity="info">{t('loyaltyCards.details.helper')}</Alert>
-                )}
-              </CardContent>
-            </Card>
-          </Grid>
-          <Grid item xs={12} md={8}>
+          <Grid item xs={12}>
             <Card>
               <CardHeader title={t('loyaltyCards.table.title')} />
               <CardContent>
-                {cards.length === 0 ? (
+                {listError && (
+                  <Alert severity="error" sx={{ mb: 2 }}>
+                    {listError}
+                  </Alert>
+                )}
+                {listLoading ? (
+                  <Stack alignItems="center" spacing={2}>
+                    <CircularProgress />
+                    <Typography variant="body2" color="text.secondary">
+                      {t('loyaltyCards.table.loading')}
+                    </Typography>
+                  </Stack>
+                ) : cards.length === 0 ? (
                   <Typography variant="body2" color="text.secondary">
                     {t('loyaltyCards.table.empty')}
                   </Typography>
@@ -231,7 +213,6 @@ const LoyaltyCardsPage = ({ onBack }: LoyaltyCardsPageProps): React.ReactElement
                     <TableHead>
                       <TableRow>
                         <TableCell>{t('loyaltyCards.table.headers.id')}</TableCell>
-                        <TableCell>{t('loyaltyCards.table.headers.customerRef')}</TableCell>
                         <TableCell>{t('loyaltyCards.table.headers.code')}</TableCell>
                         <TableCell>{t('loyaltyCards.table.headers.points')}</TableCell>
                         <TableCell>{t('loyaltyCards.table.headers.createdAt')}</TableCell>
@@ -242,19 +223,23 @@ const LoyaltyCardsPage = ({ onBack }: LoyaltyCardsPageProps): React.ReactElement
                       {cards.map((card) => (
                         <TableRow key={card.id} selected={card.id === selectedCardId}>
                           <TableCell>{card.id}</TableCell>
-                          <TableCell>{card.customerRef}</TableCell>
-                          <TableCell>{card.code}</TableCell>
+                          <TableCell>
+                            <Stack spacing={0.25}>
+                              <Typography variant="body2">{card.customerRef}</Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {card.code}
+                              </Typography>
+                            </Stack>
+                          </TableCell>
                           <TableCell>{card.pointsBalance.toLocaleString(locale)}</TableCell>
                           <TableCell>{formatDate(card.createdAt)}</TableCell>
                           <TableCell>
                             <Button
-                              variant={card.id === selectedCardId ? 'contained' : 'outlined'}
+                              variant={card.id === selectedCardId && detailDialogOpen ? 'contained' : 'outlined'}
                               size="small"
-                              onClick={() =>
-                                setSelectedCardId(card.id === selectedCardId ? null : card.id)
-                              }
+                              onClick={() => handleSelectCard(card.id)}
                             >
-                              {card.id === selectedCardId
+                              {card.id === selectedCardId && detailDialogOpen
                                 ? t('loyaltyCards.cta.clear')
                                 : t('loyaltyCards.cta.select')}
                             </Button>
@@ -269,6 +254,61 @@ const LoyaltyCardsPage = ({ onBack }: LoyaltyCardsPageProps): React.ReactElement
           </Grid>
         </Grid>
       </Container>
+
+      <Dialog
+        open={detailDialogOpen}
+        onClose={handleClearSelection}
+        fullWidth
+        maxWidth="sm"
+        aria-labelledby="loyalty-card-detail-title"
+      >
+        <DialogTitle id="loyalty-card-detail-title">{t('loyaltyCards.details.title')}</DialogTitle>
+        <DialogContent dividers>
+          {selectedCardId === null ? (
+            <Typography variant="body2" color="text.secondary">
+              {t('loyaltyCards.details.helper')}
+            </Typography>
+          ) : detailError ? (
+            <Alert severity="error">{detailError}</Alert>
+          ) : detailLoading && !cardToDisplay ? (
+            <Stack alignItems="center" spacing={2}>
+              <CircularProgress size={32} />
+              <Typography variant="body2" color="text.secondary">
+                {t('loyaltyCards.details.loading')}
+              </Typography>
+            </Stack>
+          ) : cardToDisplay ? (
+            <Stack spacing={1.5}>
+              {detailLoading && (
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <CircularProgress size={16} />
+                  <Typography variant="caption" color="text.secondary">
+                    {t('loyaltyCards.details.loading')}
+                  </Typography>
+                </Stack>
+              )}
+              <Typography variant="subtitle1">{cardToDisplay.customerRef}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {t('loyaltyCards.details.code')}: {cardToDisplay.code}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {t('loyaltyCards.details.points')}
+              </Typography>
+              <Typography variant="h6">{cardToDisplay.pointsBalance.toLocaleString(locale)}</Typography>
+              <Typography variant="caption" color="text.secondary">
+                {t('loyaltyCards.details.createdAt')}: {formatDate(cardToDisplay.createdAt)}
+              </Typography>
+            </Stack>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              {t('loyaltyCards.details.helper')}
+            </Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleClearSelection}>{t('loyaltyCards.cta.clear')}</Button>
+        </DialogActions>
+      </Dialog>
 
       <Snackbar
         open={snackbar.open}

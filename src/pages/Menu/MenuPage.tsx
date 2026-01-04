@@ -6,9 +6,11 @@ import {
   Card,
   CardContent,
   Chip,
+  CircularProgress,
   Container,
   FormControlLabel,
   Grid,
+  MenuItem,
   Snackbar,
   Stack,
   Switch,
@@ -22,11 +24,19 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { Menu, MenuItem, mockMenu, mockMenuItems } from '../../mocks/dashboardData';
 import PageHeader from '../../components/common/PageHeader';
+import { menuApi, warehousesApi } from '../../services/api';
+import { ApiError } from '../../services/httpClient';
+import { Menu, MenuItem as MenuItemDTO } from '../../types/api';
 
 interface MenuPageProps {
   onBack: () => void;
+}
+
+interface InventoryOption {
+  id: number;
+  name: string;
+  unit: string;
 }
 
 interface ItemFormState {
@@ -34,12 +44,14 @@ interface ItemFormState {
   priceCash: string;
   pointsPrice: string;
   available: boolean;
+  inventoryItemId: string;
 }
 
 interface FormErrors {
   name?: string;
   priceCash?: string;
   pointsPrice?: string;
+  inventoryItemId?: string;
 }
 
 interface SnackbarState {
@@ -52,20 +64,36 @@ const defaultFormState: ItemFormState = {
   priceCash: '',
   pointsPrice: '',
   available: true,
+  inventoryItemId: '',
 };
 
 const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
 
-  const [menu, setMenu] = React.useState<Menu | null>(mockMenu ?? null);
-  const [menuItems, setMenuItems] = React.useState<MenuItem[]>(mockMenuItems);
+  const [menu, setMenu] = React.useState<Menu | null>(null);
+  const [menuItems, setMenuItems] = React.useState<MenuItemDTO[]>([]);
   const [createForm, setCreateForm] = React.useState<ItemFormState>(defaultFormState);
   const [createErrors, setCreateErrors] = React.useState<FormErrors>({});
   const [editingItemId, setEditingItemId] = React.useState<number | null>(null);
   const [editForm, setEditForm] = React.useState<ItemFormState>(defaultFormState);
   const [editErrors, setEditErrors] = React.useState<FormErrors>({});
   const [snackbarState, setSnackbarState] = React.useState<SnackbarState>({ open: false, message: '' });
+  const [pageError, setPageError] = React.useState<string | null>(null);
+  const [isLoading, setIsLoading] = React.useState<boolean>(true);
+  const [isCreatingMenu, setIsCreatingMenu] = React.useState<boolean>(false);
+  const [isSavingStatus, setIsSavingStatus] = React.useState<boolean>(false);
+  const [isCreatingItem, setIsCreatingItem] = React.useState<boolean>(false);
+  const [isSavingEdit, setIsSavingEdit] = React.useState<boolean>(false);
+  const [rowActionItemId, setRowActionItemId] = React.useState<number | null>(null);
+  const [inventoryOptions, setInventoryOptions] = React.useState<InventoryOption[]>([]);
+  const [isLoadingInventoryOptions, setIsLoadingInventoryOptions] = React.useState<boolean>(false);
+  const [inventoryOptionsError, setInventoryOptionsError] = React.useState<string | null>(null);
+
+  const menuItemNames = React.useMemo(
+    () => new Set(menuItems.map((item) => item.name.trim().toLowerCase())),
+    [menuItems],
+  );
 
   const formatDate = (isoDate?: string): string => {
     if (!isoDate) {
@@ -74,9 +102,10 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(isoDate));
   };
 
-  const validateForm = (form: ItemFormState): FormErrors => {
+  const validateForm = (form: ItemFormState, options: { skipName?: boolean; requireInventory?: boolean } = {}): FormErrors => {
+    const { skipName = false, requireInventory = false } = options;
     const errors: FormErrors = {};
-    if (!form.name.trim()) {
+    if (!skipName && !form.name.trim()) {
       errors.name = t('menu.validation.name');
     }
     const priceValue = Number(form.priceCash);
@@ -89,62 +118,188 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
         errors.pointsPrice = t('menu.validation.points');
       }
     }
+    if (requireInventory && !form.inventoryItemId) {
+      errors.inventoryItemId = t('menu.validation.inventory');
+    }
     return errors;
   };
 
-  const handleCreateMenu = (): void => {
-    const now = new Date().toISOString();
-    setMenu({ id: Date.now(), status: 'DRAFT', updatedAt: now });
-    setSnackbarState({ open: true, message: t('menu.messages.menuCreated') });
+  const fetchMenuData = React.useCallback(async (): Promise<boolean> => {
+    setIsLoading(true);
+    setPageError(null);
+
+    try {
+      const currentMenu = await menuApi.getMenu();
+      setMenu(currentMenu);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        setMenu(null);
+        setMenuItems([]);
+        setIsLoading(false);
+        return true;
+      }
+      setPageError(t('menu.messages.fetchError'));
+      setIsLoading(false);
+      return false;
+    }
+
+    try {
+      const items = await menuApi.listItems();
+      setMenuItems(items);
+    } catch (error) {
+      setMenuItems([]);
+      setPageError(t('menu.messages.itemsFetchError'));
+      setIsLoading(false);
+      return false;
+    }
+
+    setIsLoading(false);
+    return true;
+  }, [t]);
+
+  const loadInventoryOptions = React.useCallback(async (): Promise<boolean> => {
+    setIsLoadingInventoryOptions(true);
+    setInventoryOptionsError(null);
+    try {
+      const warehouses = await warehousesApi.list();
+      if (warehouses.length === 0) {
+        setInventoryOptions([]);
+        setIsLoadingInventoryOptions(false);
+        return true;
+      }
+      const inventories = await Promise.all(
+        warehouses.map(async (warehouse) => {
+          const items = await warehousesApi.inventory(warehouse.id);
+          return items;
+        }),
+      );
+      const deduped = new Map<string, InventoryOption>();
+      inventories.flat().forEach((item) => {
+        const key = item.name.trim().toLowerCase();
+        if (!deduped.has(key)) {
+          deduped.set(key, { id: item.id, name: item.name, unit: item.unit });
+        }
+      });
+      const sorted = Array.from(deduped.values()).sort((a, b) =>
+        a.name.localeCompare(b.name, locale, { sensitivity: 'base' }),
+      );
+      setInventoryOptions(sorted);
+      setIsLoadingInventoryOptions(false);
+      return true;
+    } catch (error) {
+      setInventoryOptions([]);
+      setInventoryOptionsError(t('menu.messages.inventoryFetchError'));
+      setIsLoadingInventoryOptions(false);
+      return false;
+    }
+  }, [locale, t]);
+
+  React.useEffect(() => {
+    void fetchMenuData();
+    void loadInventoryOptions();
+  }, [fetchMenuData, loadInventoryOptions]);
+
+  const handleCreateMenu = async (): Promise<void> => {
+    setIsCreatingMenu(true);
+    try {
+      const createdMenu = await menuApi.createMenu();
+      setMenu(createdMenu);
+      setMenuItems([]);
+      setSnackbarState({ open: true, message: t('menu.messages.menuCreated') });
+    } catch (error) {
+      setSnackbarState({ open: true, message: t('menu.messages.menuCreateError') });
+    } finally {
+      setIsCreatingMenu(false);
+    }
   };
 
-  const handleToggleStatus = (): void => {
+  const handleToggleStatus = async (): Promise<void> => {
     if (!menu) {
       return;
     }
+    setIsSavingStatus(true);
     const nextStatus = menu.status === 'DRAFT' ? 'PUBLISHED' : 'DRAFT';
-    setMenu({ ...menu, status: nextStatus, updatedAt: new Date().toISOString() });
-    setSnackbarState({ open: true, message: t('menu.messages.statusUpdated') });
+    try {
+      const updatedMenu = await menuApi.updateMenu({ status: nextStatus });
+      setMenu(updatedMenu);
+      setSnackbarState({ open: true, message: t('menu.messages.statusUpdated') });
+    } catch (error) {
+      setSnackbarState({ open: true, message: t('menu.messages.statusUpdateError') });
+    } finally {
+      setIsSavingStatus(false);
+    }
   };
 
-  const handleRefresh = (): void => {
-    setSnackbarState({ open: true, message: t('menu.messages.itemsRefreshed') });
+  const handleRefresh = async (): Promise<void> => {
+    const [menuSuccess] = await Promise.all([fetchMenuData(), loadInventoryOptions()]);
+    if (menuSuccess) {
+      setSnackbarState({ open: true, message: t('menu.messages.itemsRefreshed') });
+    }
   };
 
   const handleCloseSnackbar = (): void => setSnackbarState({ open: false, message: '' });
 
-  const handleCreateItem = (): void => {
+  const handleInventoryChange = (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ): void => {
+    const value = event.target.value;
+    const selectedOption = inventoryOptions.find((option) => option.id === Number(value));
+    setCreateForm((prev) => ({
+      ...prev,
+      inventoryItemId: value,
+      name: selectedOption?.name ?? '',
+    }));
+    setCreateErrors((prev) => ({ ...prev, inventoryItemId: undefined, name: undefined }));
+  };
+
+  const handleCreateItem = async (): Promise<void> => {
     if (!menu) {
       setSnackbarState({ open: true, message: t('menu.messages.menuMissing') });
       return;
     }
-    const errors = validateForm(createForm);
+    const errors = validateForm(createForm, { skipName: true, requireInventory: true });
     setCreateErrors(errors);
     if (Object.keys(errors).length > 0) {
       return;
     }
-    const nextId = menuItems.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-    const newItem: MenuItem = {
-      id: nextId,
-      menuId: menu.id,
-      name: createForm.name.trim(),
-      priceCash: Number(createForm.priceCash),
-      pointsPrice: createForm.pointsPrice ? Number(createForm.pointsPrice) : undefined,
-      available: createForm.available,
-    };
-    setMenuItems((prev) => [newItem, ...prev]);
-    setCreateForm(defaultFormState);
-    setCreateErrors({});
-    setSnackbarState({ open: true, message: t('menu.messages.itemCreated') });
+    const selectedInventory = inventoryOptions.find(
+      (option) => option.id === Number(createForm.inventoryItemId),
+    );
+    if (!selectedInventory) {
+      setCreateErrors((prev) => ({
+        ...prev,
+        inventoryItemId: t('menu.validation.inventory'),
+      }));
+      return;
+    }
+    setIsCreatingItem(true);
+    try {
+      const payload = {
+        name: selectedInventory.name.trim(),
+        priceCash: Number(createForm.priceCash),
+        pointsPrice: createForm.pointsPrice ? Number(createForm.pointsPrice) : undefined,
+        available: createForm.available,
+      };
+      const createdItem = await menuApi.createItem(payload);
+      setMenuItems((prev) => [createdItem, ...prev]);
+      setCreateForm(defaultFormState);
+      setCreateErrors({});
+      setSnackbarState({ open: true, message: t('menu.messages.itemCreated') });
+    } catch (error) {
+      setSnackbarState({ open: true, message: t('menu.messages.itemCreateError') });
+    } finally {
+      setIsCreatingItem(false);
+    }
   };
 
-  const handleStartEdit = (item: MenuItem): void => {
+  const handleStartEdit = (item: MenuItemDTO): void => {
     setEditingItemId(item.id);
     setEditForm({
       name: item.name,
       priceCash: item.priceCash.toString(),
       pointsPrice: item.pointsPrice ? item.pointsPrice.toString() : '',
       available: item.available,
+      inventoryItemId: '',
     });
     setEditErrors({});
   };
@@ -155,7 +310,7 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
     setEditErrors({});
   };
 
-  const handleSaveEdit = (): void => {
+  const handleSaveEdit = async (): Promise<void> => {
     if (!editingItemId) {
       return;
     }
@@ -164,39 +319,58 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
     if (Object.keys(errors).length > 0) {
       return;
     }
-    setMenuItems((prev) =>
-      prev.map((item) =>
-        item.id === editingItemId
-          ? {
-              ...item,
-              name: editForm.name.trim(),
-              priceCash: Number(editForm.priceCash),
-              pointsPrice: editForm.pointsPrice ? Number(editForm.pointsPrice) : undefined,
-              available: editForm.available,
-            }
-          : item,
-      ),
-    );
-    setEditingItemId(null);
-    setEditForm(defaultFormState);
-    setSnackbarState({ open: true, message: t('menu.messages.itemUpdated') });
-  };
-
-  const handleDeleteItem = (itemId: number): void => {
-    setMenuItems((prev) => prev.filter((item) => item.id !== itemId));
-    if (editingItemId === itemId) {
-      handleCancelEdit();
+    setIsSavingEdit(true);
+    try {
+      const payload = {
+        name: editForm.name.trim(),
+        priceCash: Number(editForm.priceCash),
+        pointsPrice: editForm.pointsPrice ? Number(editForm.pointsPrice) : undefined,
+        available: editForm.available,
+      };
+      const updatedItem = await menuApi.updateItem(editingItemId, payload);
+      setMenuItems((prev) => prev.map((item) => (item.id === editingItemId ? updatedItem : item)));
+      setEditingItemId(null);
+      setEditForm(defaultFormState);
+      setEditErrors({});
+      setSnackbarState({ open: true, message: t('menu.messages.itemUpdated') });
+    } catch (error) {
+      setSnackbarState({ open: true, message: t('menu.messages.itemUpdateError') });
+    } finally {
+      setIsSavingEdit(false);
     }
-    setSnackbarState({ open: true, message: t('menu.messages.itemDeleted') });
   };
 
-  const handleToggleAvailability = (itemId: number): void => {
-    setMenuItems((prev) =>
-      prev.map((item) =>
-        item.id === itemId ? { ...item, available: !item.available } : item,
-      ),
-    );
-    setSnackbarState({ open: true, message: t('menu.messages.availabilityUpdated') });
+  const handleDeleteItem = async (itemId: number): Promise<void> => {
+    setRowActionItemId(itemId);
+    try {
+      await menuApi.deleteItem(itemId);
+      setMenuItems((prev) => prev.filter((item) => item.id !== itemId));
+      if (editingItemId === itemId) {
+        handleCancelEdit();
+      }
+      setSnackbarState({ open: true, message: t('menu.messages.itemDeleted') });
+    } catch (error) {
+      setSnackbarState({ open: true, message: t('menu.messages.itemDeleteError') });
+    } finally {
+      setRowActionItemId((current) => (current === itemId ? null : current));
+    }
+  };
+
+  const handleToggleAvailability = async (itemId: number): Promise<void> => {
+    const item = menuItems.find((entry) => entry.id === itemId);
+    if (!item) {
+      return;
+    }
+    setRowActionItemId(itemId);
+    try {
+      const updatedItem = await menuApi.updateItem(itemId, { available: !item.available });
+      setMenuItems((prev) => prev.map((entry) => (entry.id === itemId ? updatedItem : entry)));
+      setSnackbarState({ open: true, message: t('menu.messages.availabilityUpdated') });
+    } catch (error) {
+      setSnackbarState({ open: true, message: t('menu.messages.availabilityUpdateError') });
+    } finally {
+      setRowActionItemId((current) => (current === itemId ? null : current));
+    }
   };
 
   const availabilityChip = (available: boolean): React.ReactElement => {
@@ -220,20 +394,36 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
         />
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mb={3}>
-          <Button variant="contained" onClick={handleRefresh}>
+          <Button variant="contained" onClick={() => void handleRefresh()} disabled={isLoading}>
             {t('menu.cta.refresh')}
           </Button>
           {!menu && (
-            <Button variant="outlined" onClick={handleCreateMenu}>
+            <Button variant="outlined" onClick={() => void handleCreateMenu()} disabled={isCreatingMenu}>
               {t('menu.cta.createMenu')}
             </Button>
           )}
           {menu && (
-            <Button variant="outlined" onClick={handleToggleStatus}>
+            <Button
+              variant="outlined"
+              onClick={() => void handleToggleStatus()}
+              disabled={isSavingStatus}
+            >
               {menu.status === 'DRAFT' ? t('menu.cta.publish') : t('menu.cta.unpublish')}
             </Button>
           )}
         </Stack>
+
+        {pageError && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {pageError}
+          </Alert>
+        )}
+
+        {isLoading && (
+          <Stack alignItems="center" justifyContent="center" py={4}>
+            <CircularProgress size={32} />
+          </Stack>
+        )}
 
         <Card sx={{ mb: 3 }}>
           <CardContent>
@@ -279,14 +469,45 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={3}>
                   <TextField
-                    label={t('menu.create.nameLabel')}
-                    value={createForm.name}
-                    onChange={(event) => setCreateForm((prev) => ({ ...prev, name: event.target.value }))}
+                    select
+                    label={t('menu.create.inventoryLabel')}
+                    value={createForm.inventoryItemId}
+                    onChange={handleInventoryChange}
                     fullWidth
-                  />
-                  {createErrors.name && (
+                    SelectProps={{ displayEmpty: true }}
+                    disabled={isLoadingInventoryOptions || inventoryOptions.length === 0}
+                  >
+                    <MenuItem value="" disabled>
+                      {isLoadingInventoryOptions
+                        ? t('menu.create.inventoryLoading')
+                        : inventoryOptions.length === 0
+                          ? inventoryOptionsError ?? t('menu.create.inventoryEmpty')
+                          : t('menu.create.inventoryPlaceholder')}
+                    </MenuItem>
+                    {inventoryOptions.map((option) => {
+                      const optionKey = option.name.trim().toLowerCase();
+                      const alreadyInMenu = menuItemNames.has(optionKey);
+                      return (
+                        <MenuItem
+                          key={option.id}
+                          value={String(option.id)}
+                          disabled={alreadyInMenu}
+                          sx={alreadyInMenu ? { opacity: 0.6 } : undefined}
+                        >
+                          {option.name}
+                          {alreadyInMenu ? ` • ${t('menu.create.alreadyInMenu')}` : ''}
+                        </MenuItem>
+                      );
+                    })}
+                  </TextField>
+                  {createErrors.inventoryItemId && (
                     <Typography variant="caption" color="error">
-                      {createErrors.name}
+                      {createErrors.inventoryItemId}
+                    </Typography>
+                  )}
+                  {inventoryOptionsError && !createErrors.inventoryItemId && (
+                    <Typography variant="caption" color="error">
+                      {inventoryOptionsError}
                     </Typography>
                   )}
                 </Grid>
@@ -333,7 +554,11 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
                 </Grid>
                 <Grid item xs={12}>
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                    <Button variant="contained" onClick={handleCreateItem}>
+                    <Button
+                      variant="contained"
+                      onClick={() => void handleCreateItem()}
+                      disabled={isCreatingItem || !createForm.inventoryItemId}
+                    >
                       {t('menu.create.submit')}
                     </Button>
                   </Stack>
@@ -406,7 +631,7 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
                 </Grid>
                 <Grid item xs={12}>
                   <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                    <Button variant="contained" onClick={handleSaveEdit}>
+                    <Button variant="contained" onClick={() => void handleSaveEdit()} disabled={isSavingEdit}>
                       {t('menu.edit.submit')}
                     </Button>
                     <Button variant="text" color="secondary" onClick={handleCancelEdit}>
@@ -460,7 +685,8 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
                             <Button
                               variant="outlined"
                               size="small"
-                              onClick={() => handleToggleAvailability(item.id)}
+                              onClick={() => void handleToggleAvailability(item.id)}
+                              disabled={rowActionItemId === item.id}
                             >
                               {item.available ? t('menu.actions.disable') : t('menu.actions.enable')}
                             </Button>
@@ -468,7 +694,8 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
                               variant="text"
                               size="small"
                               color="error"
-                              onClick={() => handleDeleteItem(item.id)}
+                              onClick={() => void handleDeleteItem(item.id)}
+                              disabled={rowActionItemId === item.id}
                             >
                               {t('menu.actions.delete')}
                             </Button>

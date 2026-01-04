@@ -1,7 +1,8 @@
 import React from 'react';
-import { Box, Card, CardContent, Container, Divider, Stack, Typography } from '@mui/material';
+import { Alert, Box, Card, CardContent, CircularProgress, Container, Divider, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { mockFranchiseTerms } from '../../mocks/dashboardData';
+import { franchiseTermsApi } from '../../services/api';
+import { FranchiseTerms } from '../../types/api';
 import PageHeader from '../../components/common/PageHeader';
 
 interface FranchiseTermsPageProps {
@@ -10,8 +11,26 @@ interface FranchiseTermsPageProps {
 
 const FranchiseTermsPage = ({ onBack }: FranchiseTermsPageProps): React.ReactElement => {
   const { t } = useTranslation();
+  const [terms, setTerms] = React.useState<FranchiseTerms | null>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
 
-  const terms = mockFranchiseTerms;
+  const loadTerms = React.useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const data = await franchiseTermsApi.getTerms();
+      setTerms(data);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : String(loadError));
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadTerms();
+  }, [loadTerms]);
 
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
@@ -19,16 +38,33 @@ const FranchiseTermsPage = ({ onBack }: FranchiseTermsPageProps): React.ReactEle
         <PageHeader
           title={t('franchiseTerms.title')}
           subtitle={t('franchiseTerms.subtitle')}
-          caption={`${t('franchiseTerms.fields.version')}: ${terms.version}`}
+          caption={terms ? `${t('franchiseTerms.fields.version')}: ${terms.version}` : undefined}
           backLabel={t('franchiseTerms.cta.dashboard')}
           onBack={onBack}
         />
 
-        <Card sx={{ mb: 3 }}>
+        {isLoading && (
+          <Stack spacing={2} alignItems="center" py={4}>
+            <CircularProgress />
+            <Typography variant="body2" color="text.secondary">
+              {t('profile.loading')}
+            </Typography>
+          </Stack>
+        )}
+
+        {error && !isLoading && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+
+        {!terms && !isLoading ? (
+          <Alert severity="info">{t('dashboard.upcoming.empty')}</Alert>
+        ) : null}
+
+        {terms && (
+          <>
+            <Card sx={{ mb: 3 }}>
           <CardContent>
             <Stack spacing={2}>
               <Typography variant="h6">{t('franchiseTerms.fields.entryFee')}</Typography>
-              <Typography variant="body1">{terms.entryFeeText}</Typography>
+                <Typography variant="body1">{terms.entryFeeText}</Typography>
             </Stack>
           </CardContent>
         </Card>
@@ -62,6 +98,8 @@ const FranchiseTermsPage = ({ onBack }: FranchiseTermsPageProps): React.ReactEle
             </Stack>
           </CardContent>
         </Card>
+          </>
+        )}
 
       </Container>
     </Box>

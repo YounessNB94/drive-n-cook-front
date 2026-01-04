@@ -1,17 +1,18 @@
 import React from 'react';
 import {
   Alert,
+  AlertColor,
   Box,
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Container,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   FormControl,
-  Grid,
   InputLabel,
   MenuItem,
   Select,
@@ -30,13 +31,16 @@ import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader';
 import {
   Appointment,
+  AppointmentPatch,
   AppointmentStatus,
   AppointmentType,
-  mockAppointments,
-  mockSupplyOrders,
-  mockTrucks,
-  mockWarehouses,
-} from '../../mocks/dashboardData';
+  SupplyOrder,
+  Truck,
+  Warehouse,
+} from '../../types/api';
+import { appointmentsApi, supplyOrdersApi, trucksApi, warehousesApi } from '../../services/api';
+
+type SupplyOrderWithCode = SupplyOrder & { code?: string };
 
 interface AppointmentsPageProps {
   onBack: () => void;
@@ -45,6 +49,7 @@ interface AppointmentsPageProps {
 interface SnackbarState {
   open: boolean;
   message: string;
+  severity?: AlertColor;
 }
 
 interface CreateFormState {
@@ -78,34 +83,41 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
 
-  const [appointments, setAppointments] = React.useState<Appointment[]>(() => [...mockAppointments]);
+  const [appointments, setAppointments] = React.useState<Appointment[]>([]);
+  const [warehouses, setWarehouses] = React.useState<Warehouse[]>([]);
+  const [supplyOrders, setSupplyOrders] = React.useState<SupplyOrder[]>([]);
+  const [trucks, setTrucks] = React.useState<Truck[]>([]);
+  const [loading, setLoading] = React.useState(true);
+  const [dataError, setDataError] = React.useState<string | null>(null);
   const [createDialogOpen, setCreateDialogOpen] = React.useState(false);
   const [createForm, setCreateForm] = React.useState<CreateFormState>({ type: 'SUPPLY_PICKUP', datetime: defaultDatetime() });
   const [createErrors, setCreateErrors] = React.useState<CreateFormErrors>({});
+  const [createSubmitting, setCreateSubmitting] = React.useState(false);
   const [editDialog, setEditDialog] = React.useState<EditDialogState>({
     open: false,
     appointment: null,
     form: { datetime: defaultDatetime(), status: 'SCHEDULED' },
   });
+  const [editSubmitting, setEditSubmitting] = React.useState(false);
   const [snackbarState, setSnackbarState] = React.useState<SnackbarState>({ open: false, message: '' });
 
   const warehouseMap = React.useMemo(() => {
     const map = new Map<number, string>();
-    mockWarehouses.forEach((warehouse) => map.set(warehouse.id, warehouse.name));
+    warehouses.forEach((warehouse) => map.set(warehouse.id, warehouse.name));
     return map;
-  }, []);
+  }, [warehouses]);
 
   const supplyOrderMap = React.useMemo(() => {
-    const map = new Map<number, { code: string; warehouseId?: number }>();
-    mockSupplyOrders.forEach((order) => map.set(order.id, { code: order.code, warehouseId: order.pickupWarehouseId }));
+    const map = new Map<number, SupplyOrderWithCode>();
+    supplyOrders.forEach((order) => map.set(order.id, order as SupplyOrderWithCode));
     return map;
-  }, []);
+  }, [supplyOrders]);
 
   const truckMap = React.useMemo(() => {
-    const map = new Map<number, string>();
-    mockTrucks.forEach((truck) => map.set(truck.id, `${truck.name} (${truck.plateNumber})`));
+    const map = new Map<number, Truck>();
+    trucks.forEach((truck) => map.set(truck.id, truck));
     return map;
-  }, []);
+  }, [trucks]);
 
   const statusOptions: AppointmentStatus[] = ['SCHEDULED', 'COMPLETED', 'CANCELLED'];
   const typeOptions: AppointmentType[] = ['SUPPLY_PICKUP', 'TRUCK_PICKUP'];
@@ -129,8 +141,45 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
 
   const isoFromLocalValue = (value: string): string => new Date(value).toISOString();
 
+  const loadData = React.useCallback(async () => {
+    setLoading(true);
+    setDataError(null);
+    try {
+      const [appointmentsResponse, warehousesResponse, supplyOrdersResponse] = await Promise.all([
+        appointmentsApi.list(),
+        warehousesApi.list(),
+        supplyOrdersApi.list(),
+      ]);
+      setAppointments(appointmentsResponse);
+      setWarehouses(warehousesResponse);
+      setSupplyOrders(supplyOrdersResponse);
+    } catch (error) {
+      console.error(error);
+      setAppointments([]);
+      setDataError(t('appointments.messages.fetchError'));
+    } finally {
+      setLoading(false);
+    }
+  }, [t]);
+
+  const fetchTruck = React.useCallback(async () => {
+    try {
+      const mine = await trucksApi.getMine();
+      setTrucks(mine ? [mine] : []);
+    } catch (error) {
+      console.error(error);
+      setTrucks([]);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    void loadData();
+    void fetchTruck();
+  }, [loadData, fetchTruck]);
+
   const handleRefresh = (): void => {
-    setAppointments([...mockAppointments]);
+    void loadData();
+    void fetchTruck();
   };
 
   const validateCreateForm = (): boolean => {
@@ -154,35 +203,33 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
     return Object.keys(errors).length === 0;
   };
 
-  const handleCreateSubmit = (): void => {
+  const handleCreateSubmit = async (): Promise<void> => {
     if (!validateCreateForm()) {
       return;
     }
 
-    const nextId = appointments.reduce((max, appointment) => Math.max(max, appointment.id), 0) + 1;
-    const nowIso = new Date().toISOString();
-    const warehouseName = createForm.warehouseId ? warehouseMap.get(createForm.warehouseId) : undefined;
-    const supplyOrder = createForm.supplyOrderId ? supplyOrderMap.get(createForm.supplyOrderId) : undefined;
-    const truckName = createForm.truckId ? truckMap.get(createForm.truckId) : undefined;
-
-    const newAppointment: Appointment = {
-      id: nextId,
+    const payload = {
       type: createForm.type,
       warehouseId: createForm.warehouseId!,
-      warehouseName: warehouseName ?? '—',
-      supplyOrderId: createForm.type === 'SUPPLY_PICKUP' ? createForm.supplyOrderId : undefined,
-      supplyOrderCode: createForm.type === 'SUPPLY_PICKUP' ? supplyOrder?.code : undefined,
-      truckId: createForm.type === 'TRUCK_PICKUP' ? createForm.truckId : undefined,
-      truckName: createForm.type === 'TRUCK_PICKUP' ? truckName : undefined,
       datetime: isoFromLocalValue(createForm.datetime),
-      status: 'SCHEDULED',
+      ...(createForm.type === 'SUPPLY_PICKUP' ? { supplyOrderId: createForm.supplyOrderId } : {}),
+      ...(createForm.type === 'TRUCK_PICKUP' ? { truckId: createForm.truckId } : {}),
     };
 
-    setAppointments((prev) => [newAppointment, ...prev]);
-    setCreateForm({ type: 'SUPPLY_PICKUP', datetime: defaultDatetime() });
-    setCreateErrors({});
-    setCreateDialogOpen(false);
-    setSnackbarState({ open: true, message: t('appointments.messages.created') });
+    setCreateSubmitting(true);
+    try {
+      const created = await appointmentsApi.create(payload);
+      setAppointments((prev) => [created, ...prev]);
+      setCreateForm({ type: 'SUPPLY_PICKUP', datetime: defaultDatetime() });
+      setCreateErrors({});
+      setCreateDialogOpen(false);
+      setSnackbarState({ open: true, message: t('appointments.messages.created'), severity: 'success' });
+    } catch (error) {
+      console.error(error);
+      setSnackbarState({ open: true, message: t('appointments.messages.createError'), severity: 'error' });
+    } finally {
+      setCreateSubmitting(false);
+    }
   };
 
   const handleOpenEditDialog = (appointment: Appointment): void => {
@@ -196,7 +243,7 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
     });
   };
 
-  const handleEditSubmit = (): void => {
+  const handleEditSubmit = async (): Promise<void> => {
     if (!editDialog.appointment) {
       return;
     }
@@ -205,20 +252,22 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
       return;
     }
 
-    setAppointments((prev) =>
-      prev.map((appointment) =>
-        appointment.id === editDialog.appointment!.id
-          ? {
-              ...appointment,
-              datetime: isoFromLocalValue(editDialog.form.datetime),
-              status: editDialog.form.status,
-            }
-          : appointment,
-      ),
-    );
-
-    setEditDialog({ open: false, appointment: null, form: { datetime: defaultDatetime(), status: 'SCHEDULED' } });
-    setSnackbarState({ open: true, message: t('appointments.messages.updated') });
+    setEditSubmitting(true);
+    try {
+      const payload: AppointmentPatch = {
+        datetime: isoFromLocalValue(editDialog.form.datetime),
+        status: editDialog.form.status,
+      };
+      const updated = await appointmentsApi.update(editDialog.appointment.id, payload);
+      setAppointments((prev) => prev.map((appointment) => (appointment.id === updated.id ? updated : appointment)));
+      setEditDialog({ open: false, appointment: null, form: { datetime: defaultDatetime(), status: 'SCHEDULED' } });
+      setSnackbarState({ open: true, message: t('appointments.messages.updated'), severity: 'success' });
+    } catch (error) {
+      console.error(error);
+      setSnackbarState({ open: true, message: t('appointments.messages.updateError'), severity: 'error' });
+    } finally {
+      setEditSubmitting(false);
+    }
   };
 
   const handleCloseDialogs = (): void => {
@@ -227,14 +276,28 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
     setEditDialog({ open: false, appointment: null, form: { datetime: defaultDatetime(), status: 'SCHEDULED' } });
   };
 
-  const handleCloseSnackbar = (): void => setSnackbarState({ open: false, message: '' });
+  const handleCloseSnackbar = (): void => setSnackbarState((prev) => ({ ...prev, open: false }));
+
+  const getWarehouseName = (warehouseId?: number): string => {
+    if (!warehouseId) {
+      return '—';
+    }
+    return warehouseMap.get(warehouseId) ?? '—';
+  };
 
   const renderLinkCell = (appointment: Appointment): string => {
-    if (appointment.type === 'SUPPLY_PICKUP' && appointment.supplyOrderCode) {
-      return appointment.supplyOrderCode;
+    if (appointment.type === 'SUPPLY_PICKUP' && appointment.supplyOrderId) {
+      const order = supplyOrderMap.get(appointment.supplyOrderId);
+      if (order) {
+        return order.code ?? t('appointments.messages.supplyOrderFallback', { id: order.id });
+      }
     }
-    if (appointment.type === 'TRUCK_PICKUP' && appointment.truckName) {
-      return appointment.truckName;
+    if (appointment.type === 'TRUCK_PICKUP' && appointment.truckId) {
+      const truck = truckMap.get(appointment.truckId);
+      if (truck?.plateNumber) {
+        return truck.plateNumber;
+      }
+      return t('appointments.messages.truckFallback', { id: appointment.truckId });
     }
     return '—';
   };
@@ -250,17 +313,30 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
         />
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mb={3}>
-          <Button variant="contained" onClick={() => setCreateDialogOpen(true)}>
+          <Button
+            variant="contained"
+            onClick={() => setCreateDialogOpen(true)}
+            disabled={warehouses.length === 0}
+          >
             {t('appointments.cta.new')}
           </Button>
-          <Button variant="outlined" onClick={handleRefresh}>
+          <Button variant="outlined" onClick={handleRefresh} disabled={loading}>
             {t('appointments.cta.refresh')}
           </Button>
         </Stack>
 
         <Card>
           <CardContent>
-            {appointments.length === 0 ? (
+            {dataError && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {dataError}
+              </Alert>
+            )}
+            {loading ? (
+              <Box display="flex" justifyContent="center" py={4}>
+                <CircularProgress />
+              </Box>
+            ) : appointments.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 {t('appointments.messages.empty')}
               </Typography>
@@ -281,7 +357,7 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
                     {appointments.map((appointment) => (
                       <TableRow key={appointment.id} hover>
                         <TableCell>{t(`appointments.typeOptions.${appointment.type}`)}</TableCell>
-                        <TableCell>{appointment.warehouseName}</TableCell>
+                        <TableCell>{getWarehouseName(appointment.warehouseId)}</TableCell>
                         <TableCell>{renderLinkCell(appointment)}</TableCell>
                         <TableCell>{formatDateTime(appointment.datetime)}</TableCell>
                         <TableCell>{t(`appointments.statusOptions.${appointment.status}`)}</TableCell>
@@ -337,9 +413,10 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
                 onChange={(event) =>
                   setCreateForm((prev) => ({ ...prev, warehouseId: Number(event.target.value) || undefined }))
                 }
+                disabled={warehouses.length === 0}
               >
                 <MenuItem value="">{t('appointments.create.warehousePlaceholder')}</MenuItem>
-                {mockWarehouses.map((warehouse) => (
+                {warehouses.map((warehouse) => (
                   <MenuItem key={warehouse.id} value={warehouse.id}>
                     {warehouse.name}
                   </MenuItem>
@@ -365,9 +442,9 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
                   }
                 >
                   <MenuItem value="">{t('appointments.create.supplyOrderPlaceholder')}</MenuItem>
-                  {mockSupplyOrders.map((order) => (
+                  {supplyOrders.map((order) => (
                     <MenuItem key={order.id} value={order.id}>
-                      {order.code}
+                      {(order as SupplyOrderWithCode).code ?? t('appointments.messages.supplyOrderFallback', { id: order.id })}
                     </MenuItem>
                   ))}
                 </Select>
@@ -387,11 +464,12 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
                   onChange={(event) =>
                     setCreateForm((prev) => ({ ...prev, truckId: Number(event.target.value) || undefined }))
                   }
+                  disabled={trucks.length === 0}
                 >
                   <MenuItem value="">{t('appointments.create.truckPlaceholder')}</MenuItem>
-                  {mockTrucks.map((truck) => (
+                  {trucks.map((truck) => (
                     <MenuItem key={truck.id} value={truck.id}>
-                      {truck.name} ({truck.plateNumber})
+                      {truck.plateNumber}
                     </MenuItem>
                   ))}
                 </Select>
@@ -412,7 +490,7 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseDialogs}>{t('appointments.create.cancel')}</Button>
-          <Button variant="contained" onClick={handleCreateSubmit}>
+          <Button variant="contained" onClick={handleCreateSubmit} disabled={createSubmitting}>
             {t('appointments.create.submit')}
           </Button>
         </DialogActions>
@@ -460,7 +538,7 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseDialogs}>{t('appointments.edit.cancel')}</Button>
-          <Button variant="contained" onClick={handleEditSubmit}>
+          <Button variant="contained" onClick={handleEditSubmit} disabled={editSubmitting}>
             {t('appointments.edit.submit')}
           </Button>
         </DialogActions>
@@ -472,7 +550,7 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
         onClose={handleCloseSnackbar}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert severity="success" onClose={handleCloseSnackbar} sx={{ width: '100%' }}>
+        <Alert severity={snackbarState.severity ?? 'success'} onClose={handleCloseSnackbar} sx={{ width: '100%' }}>
           {snackbarState.message}
         </Alert>
       </Snackbar>

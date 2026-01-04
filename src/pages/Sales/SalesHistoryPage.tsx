@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Container,
   FormControl,
   Grid,
@@ -24,7 +25,8 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { MenuItem as DashboardMenuItem, Sale, mockMenuItems, mockSales } from '../../mocks/dashboardData';
+import { MenuItem as MenuItemDto, Sale } from '../../types/api';
+import { menuApi, salesApi } from '../../services/api';
 import PageHeader from '../../components/common/PageHeader';
 
 interface SalesHistoryPageProps {
@@ -57,11 +59,64 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
   const [filterErrors, setFilterErrors] = React.useState<FilterErrors>({});
   const [snackbarState, setSnackbarState] = React.useState<SnackbarState>({ open: false, message: '' });
 
+  const [menuItems, setMenuItems] = React.useState<MenuItemDto[]>([]);
+  const [menuItemsLoading, setMenuItemsLoading] = React.useState(false);
+  const [menuItemsError, setMenuItemsError] = React.useState<string | null>(null);
+  const [sales, setSales] = React.useState<Sale[]>([]);
+  const [salesLoading, setSalesLoading] = React.useState(true);
+  const [salesError, setSalesError] = React.useState<string | null>(null);
+
   const menuMap = React.useMemo(() => {
-    const map = new Map<number, DashboardMenuItem>();
-    mockMenuItems.forEach((item) => map.set(item.id, item));
+    const map = new Map<number, MenuItemDto>();
+    menuItems.forEach((item) => map.set(item.id, item));
     return map;
-  }, []);
+  }, [menuItems]);
+
+  const fetchMenuItems = React.useCallback(async () => {
+    setMenuItemsLoading(true);
+    setMenuItemsError(null);
+    try {
+      const response = await menuApi.listItems();
+      setMenuItems(response);
+    } catch (error) {
+      console.error(error);
+      setMenuItems([]);
+      setMenuItemsError(t('salesHistory.messages.menuItemsError'));
+    } finally {
+      setMenuItemsLoading(false);
+    }
+  }, [t]);
+
+  const fetchSales = React.useCallback(
+    async (filters: FiltersState, options: { showToast?: boolean } = {}) => {
+      setSalesLoading(true);
+      setSalesError(null);
+      try {
+        const params: { from?: string; to?: string; menuItemId?: number } = {};
+        if (filters.from) {
+          params.from = filters.from;
+        }
+        if (filters.to) {
+          params.to = filters.to;
+        }
+        if (filters.menuItemId) {
+          params.menuItemId = Number(filters.menuItemId);
+        }
+        const response = await salesApi.list(params);
+        setSales(response);
+        if (options.showToast) {
+          setSnackbarState({ open: true, message: t('salesHistory.messages.refresh') });
+        }
+      } catch (error) {
+        console.error(error);
+        setSales([]);
+        setSalesError(t('salesHistory.messages.fetchError'));
+      } finally {
+        setSalesLoading(false);
+      }
+    },
+    [t],
+  );
 
   const validateFilters = (): boolean => {
     if (draftFilters.from && draftFilters.to) {
@@ -80,24 +135,29 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
     if (!validateFilters()) {
       return;
     }
-    setAppliedFilters(draftFilters);
+    setAppliedFilters({ ...draftFilters });
   };
 
   const handleResetFilters = (): void => {
-    setDraftFilters(defaultFilters);
-    setAppliedFilters(defaultFilters);
+    const resetFilters = { ...defaultFilters };
+    setDraftFilters(resetFilters);
+    setAppliedFilters(resetFilters);
     setFilterErrors({});
   };
 
   const handleRefresh = (): void => {
-    setSnackbarState({ open: true, message: t('salesHistory.messages.refresh') });
-  };
-
-  const handleExport = (): void => {
-    setSnackbarState({ open: true, message: t('salesHistory.messages.exportSuccess') });
+    void fetchSales(appliedFilters, { showToast: true });
   };
 
   const handleCloseSnackbar = (): void => setSnackbarState({ open: false, message: '' });
+
+  React.useEffect(() => {
+    void fetchMenuItems();
+  }, [fetchMenuItems]);
+
+  React.useEffect(() => {
+    void fetchSales(appliedFilters);
+  }, [appliedFilters, fetchSales]);
 
   const formatDateTime = (value: string): string => {
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
@@ -107,28 +167,8 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
     return new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(amount);
   };
 
-  const filteredSales = React.useMemo(() => {
-    const fromDate = appliedFilters.from ? new Date(appliedFilters.from) : undefined;
-    const toDate = appliedFilters.to ? new Date(`${appliedFilters.to}T23:59:59`) : undefined;
-    const selectedMenuItemId = appliedFilters.menuItemId ? Number(appliedFilters.menuItemId) : undefined;
-
-    return mockSales.filter((sale) => {
-      const saleDate = new Date(sale.date);
-      if (fromDate && saleDate < fromDate) {
-        return false;
-      }
-      if (toDate && saleDate > toDate) {
-        return false;
-      }
-      if (selectedMenuItemId && sale.menuItemId !== selectedMenuItemId) {
-        return false;
-      }
-      return true;
-    });
-  }, [appliedFilters]);
-
   const totals = React.useMemo(() => {
-    return filteredSales.reduce(
+    return sales.reduce(
       (acc, sale) => {
         return {
           quantity: acc.quantity + sale.quantity,
@@ -137,7 +177,7 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
       },
       { quantity: 0, amount: 0 },
     );
-  }, [filteredSales]);
+  }, [sales]);
 
   const renderMenuItemName = (sale: Sale): string => {
     if (!sale.menuItemId) {
@@ -160,9 +200,6 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mb={3}>
           <Button variant="contained" onClick={handleRefresh}>
             {t('salesHistory.cta.refresh')}
-          </Button>
-          <Button variant="outlined" onClick={handleExport}>
-            {t('salesHistory.cta.export')}
           </Button>
         </Stack>
 
@@ -199,9 +236,10 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
                     onChange={(event: SelectChangeEvent<string>) =>
                       setDraftFilters((prev) => ({ ...prev, menuItemId: event.target.value }))
                     }
+                    disabled={menuItemsLoading}
                   >
                     <MenuItem value="">{t('salesHistory.filters.menuItemAll')}</MenuItem>
-                    {mockMenuItems.map((item) => (
+                    {menuItems.map((item) => (
                       <MenuItem key={item.id} value={item.id.toString()}>
                         {item.name}
                       </MenuItem>
@@ -223,6 +261,11 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
             {filterErrors.range && (
               <Box mt={2}>
                 <Alert severity="warning">{filterErrors.range}</Alert>
+              </Box>
+            )}
+            {menuItemsError && (
+              <Box mt={2}>
+                <Alert severity="error">{menuItemsError}</Alert>
               </Box>
             )}
           </CardContent>
@@ -252,7 +295,16 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
 
         <Card>
           <CardContent>
-            {filteredSales.length === 0 ? (
+            {salesError && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {salesError}
+              </Alert>
+            )}
+            {salesLoading ? (
+              <Box display="flex" justifyContent="center" py={3}>
+                <CircularProgress />
+              </Box>
+            ) : sales.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 {t('salesHistory.messages.empty')}
               </Typography>
@@ -269,7 +321,7 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {filteredSales.map((sale) => (
+                    {sales.map((sale) => (
                       <TableRow key={sale.id} hover>
                         <TableCell>{formatDateTime(sale.date)}</TableCell>
                         <TableCell>{renderMenuItemName(sale)}</TableCell>

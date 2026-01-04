@@ -237,25 +237,30 @@
     "messages": {
       "empty": "No sales match your filters.",
       "exportSuccess": "CSV export ready (mock).",
-      "refresh": "Data refreshed (mock)."
+      "refresh": "Data refreshed (mock).",
+      "fetchError": "Unable to load sales. Try again shortly.",
+      "menuItemsError": "Unable to load menu items for filtering."
     }
   },
     "customerOrders": {
       "title": "Customer orders",
-      "subtitle": "Simulate GET /customer-orders, POST /customer-orders, PATCH /customer-orders/{orderId}, and POST /customer-orders/{orderId}/items with mock data.",
+      "subtitle": "Manage GET /customer-orders, POST /customer-orders, PATCH /customer-orders/{orderId}, and POST /customer-orders/{orderId}/items against the live API.",
       "cta": {
         "back": "Back",
         "refresh": "Refresh",
         "create": "Create order",
+        "newOrder": "New order",
         "select": "Manage this order",
         "clear": "Close selection",
         "addItem": "Add item",
         "removeItem": "Remove",
-        "updateStatus": "Update status"
+        "updateStatus": "Update status",
+        "markReady": "Mark as ready",
+        "cancel": "Cancel"
       },
       "creation": {
         "title": "New order",
-        "description": "Provide the order type and optionally attach a loyalty card before mirroring POST /customer-orders.",
+        "description": "Provide the order type and optionally attach a loyalty card; this proxies POST /customer-orders.",
         "typeLabel": "Order type",
         "typePlaceholder": "Select a type",
         "loyaltyLabel": "Loyalty card (optional)",
@@ -287,11 +292,12 @@
             "actions": "Actions"
           },
           "empty": "No items yet."
-        }
+        },
+        "loading": "Loading lines..."
       },
       "status": {
         "title": "Status & payment",
-        "description": "PATCH /customer-orders/{orderId} lets you update status or payment info.",
+        "description": "PATCH /customer-orders/{orderId} updates the fulfillment status or payment details.",
         "statusLabel": "Status",
         "statusPlaceholder": "Select a status",
         "paidLabel": "Order paid",
@@ -314,7 +320,8 @@
           "totals": "Totals",
           "updatedAt": "Updated",
           "actions": "Actions"
-        }
+        },
+        "empty": "No orders to display yet."
       },
       "totals": {
         "title": "Order totals",
@@ -337,12 +344,33 @@
         "POINTS": "Points"
       },
       "messages": {
-        "created": "Order created (mock).",
-        "items": "Item added (mock).",
-        "itemRemoved": "Item removed (mock).",
-        "statusUpdated": "Status updated (mock).",
-        "refresh": "Orders refreshed (mock).",
-        "selectOrder": "Select an order first."
+        "created": "Order created successfully.",
+        "items": "Line added to the order.",
+        "itemRemoved": "Line removed from the order.",
+        "statusUpdated": "Order updated.",
+        "refresh": "Data refreshed.",
+        "selectOrder": "Select an order first.",
+        "error": "Unable to complete this action. Try again in a moment.",
+        "loadError": "Unable to load customer orders. Please retry."
+      },
+      "dialog": {
+        "currentStatus": "Current status",
+        "unpaidHelper": "Mark the order as paid to enable the Ready button."
+      },
+      "createPage": {
+        "title": "New order",
+        "subtitle": "Add menu items to the freshly created order, then start preparation.",
+        "info": {
+          "title": "Order summary"
+        },
+        "cta": {
+          "finish": "Move to preparing",
+          "back": "Back to orders"
+        },
+        "messages": {
+          "ready": "Order moved to preparing.",
+          "missingOrder": "Unable to find this order."
+        }
       }
     },
   "revenues": {
@@ -385,36 +413,16 @@
   },
   "loyaltyCards": {
     "title": "Loyalty cards",
-    "subtitle": "Mirror POST /loyalty-cards, GET /loyalty-cards/{cardId}, and GET /loyalty-cards?code=XYZ using mock data before wiring the backend (see doc/endpoints.md).",
+    "subtitle": "Uses POST /loyalty-cards, GET /loyalty-cards, GET /loyalty-cards/{cardId}, and GET /loyalty-cards?code=XYZ directly against the backend (see doc/endpoints.md).",
     "cta": {
       "back": "Back",
       "refresh": "Refresh",
-      "create": "Create card",
+      "create": "New card",
       "select": "Inspect this card",
-      "clear": "Close details",
-      "search": "Search",
-      "reset": "Reset"
+      "clear": "Close details"
     },
     "creation": {
-      "title": "Create a loyalty card",
-      "description": "POST /loyalty-cards only requires customerRef. Points start at 0.",
-      "customerRefLabel": "Customer reference",
-      "customerRefPlaceholder": "Name, phone, or email",
-      "submit": "Create",
-      "validation": {
-        "customerRef": "Enter a short label to identify the customer."
-      }
-    },
-    "search": {
-      "title": "Quick search by code",
-      "description": "Matches GET /loyalty-cards?code=XYZ to attach a card to an order.",
-      "codeLabel": "Scan or type code",
-      "placeholder": "e.g. NINA-3382",
-      "helper": "Codes simulate QR/barcode values stored on each card.",
-      "noResult": "No card matches this code.",
-      "validation": {
-        "code": "Enter a code before searching."
-      }
+      "description": "Select \"New card\" to ask the API to generate the customer reference and code automatically. Cards start with 0 points."
     },
     "details": {
       "title": "Card details",
@@ -422,31 +430,32 @@
       "points": "Points balance",
       "code": "Code",
       "helper": "Select a card to inspect details.",
-      "link": "Use for customer order"
+      "link": "Use for customer order",
+      "loading": "Loading card details..."
     },
     "table": {
       "title": "Existing cards",
       "headers": {
         "id": "ID",
-        "customerRef": "Customer",
-        "avatar": "Upload a JPG or PNG (square ratio recommended) to customize the header avatar.",
+        "code": "Code",
         "points": "Points",
         "createdAt": "Created",
         "actions": "Actions"
       },
-      "save": "Save",
-      "back": "Back to dashboard",
-      "uploadPhoto": "Upload a photo"
+      "empty": "No loyalty card yet.",
+      "loading": "Loading loyalty cards..."
     },
     "messages": {
-      "created": "Loyalty card created (mock).",
-      "refresh": "Cards refreshed (mock).",
-      "searchReady": "Search ready (mock)."
+      "created": "Loyalty card created.",
+      "refresh": "List updated.",
+      "loadError": "Unable to load loyalty cards right now.",
+      "detailError": "Unable to load this card's details.",
+      "createError": "Card creation failed. Please try again shortly."
     }
   },
   "truck": {
     "title": "Truck, incidents & maintenance",
-    "subtitle": "Mirror GET /trucks/me, GET /trucks/{truckId}/incidents, GET /trucks/{truckId}/maintenance-records, and POST /trucks/{truckId}/incidents before wiring the API (see doc/endpoints.md).",
+    "subtitle": "Stay aligned with GET /trucks/me, GET /trucks/{truckId}/incidents, GET /trucks/{truckId}/maintenance-records, and POST /trucks/{truckId}/incidents.",
     "cta": {
       "back": "Back",
       "refresh": "Refresh",
@@ -466,19 +475,19 @@
       "formTitle": "Create incident",
       "descriptionLabel": "Description",
       "descriptionPlaceholder": "e.g. Refrigeration alert during service",
-      "severityLabel": "Severity",
-      "severityPlaceholder": "Select severity",
       "submit": "Create incident",
       "table": {
         "headers": {
           "description": "Description",
-          "severity": "Severity",
           "status": "Status",
           "createdAt": "Created",
-          "resolvedAt": "Resolved"
+          "actions": "Actions"
         },
         "empty": "No incidents reported."
       }
+    },
+    "actions": {
+      "viewDetail": "View detail"
     },
     "maintenance": {
       "title": "Maintenance records",
@@ -503,18 +512,14 @@
         "RESOLVED": "Resolved"
       }
     },
-    "severity": {
-      "LOW": "Low",
-      "MEDIUM": "Medium",
-      "HIGH": "High"
-    },
     "validation": {
-      "description": "Enter a short description before logging an incident.",
-      "severity": "Pick a severity level."
+      "description": "Enter a short description before logging an incident."
     },
     "messages": {
-      "incidentCreated": "Incident logged (mock).",
-      "refresh": "Truck data refreshed (mock)."
+      "incidentCreated": "Incident logged successfully.",
+      "incidentCreateFailed": "Unable to log the incident. Please try again.",
+      "refresh": "Truck data refreshed.",
+      "loadFailed": "Unable to load truck information. Try again later."
     }
   },
   "incidentDetail": {
@@ -528,10 +533,7 @@
     "incident": {
       "description": "Description",
       "status": "Status",
-      "severity": "Severity",
-      "createdAt": "Created",
-      "resolvedAt": "Resolved",
-      "lastUpdate": "Last update"
+      "createdAt": "Created"
     },
     "truck": {
       "title": "Related truck",
@@ -541,9 +543,7 @@
     },
     "timeline": {
       "title": "Timeline",
-      "created": "Incident opened",
-      "resolved": "Incident resolved",
-      "pending": "Pending resolution"
+      "created": "Incident opened"
     },
     "messages": {
       "missing": "Incident not found (mock).",
@@ -596,10 +596,13 @@
     },
     "messages": {
       "empty": "No reports yet.",
-      "created": "Report requested (mock).",
-      "download": "Downloading PDF (mock)...",
-      "failed": "Report generation failed (mock).",
-      "refresh": "List refreshed (mock)."
+      "created": "Report requested.",
+      "download": "Download triggered.",
+      "failed": "Report generation failed.",
+      "refresh": "List refreshed.",
+      "retry": "Report relaunched.",
+      "fetchError": "Unable to load reports. Try again shortly.",
+      "actionError": "Action failed. Please retry."
     },
     "actions": {
       "download": "Download",
@@ -736,7 +739,7 @@
   },
   "supplyOrders": {
     "title": "Supply orders",
-    "subtitle": "Mock views aligned with GET/POST/PATCH endpoints from doc/endpoints.md (SupplyOrder + SupplyOrderItem).",
+    "subtitle": "Connected screens aligned with GET/POST/PATCH SupplyOrder endpoints described in doc/endpoints.md.",
     "cta": {
       "back": "Back to dashboard",
       "new": "New order",
@@ -771,10 +774,11 @@
       "noteLabel": "Internal note (optional)",
       "submit": "Create",
       "cancel": "Cancel",
+      "confirmationHelper": "Orders start as drafts without a warehouse. Add items first, then pick a warehouse when validating the order.",
       "validation": {
         "warehouseRequired": "Select a warehouse before creating the order."
       },
-      "success": "Supply order created (mock)."
+      "success": "Supply order created."
     },
     "items": {
       "title": "Manage order items",
@@ -784,6 +788,9 @@
         "unit": "Unit",
         "quantity": "Quantity"
       },
+      "loadError": "Unable to load items for this order.",
+      "noWarehouse": "Assign a pickup warehouse before adding items.",
+      "inventoryFallback": "Item #{{id}}",
       "add": {
         "inventoryLabel": "Inventory item",
         "inventoryPlaceholder": "Select an item",
@@ -797,7 +804,7 @@
       "update": {
         "quantityLabel": "Quantity"
       },
-      "success": "Items updated (mock)."
+      "success": "Items updated."
     },
     "metadata": {
       "title": "Update order",
@@ -806,18 +813,34 @@
       "paymentSwitch": "Order paid",
       "paymentMethodLabel": "Payment method",
       "paymentRefLabel": "Reference",
+      "paymentMethodPlaceholder": "Select a payment method",
       "submit": "Save",
       "cancel": "Cancel",
       "validation": {
         "warehouseRequired": "Select a warehouse.",
         "paymentMethodRequired": "Select a method when the order is marked paid."
       },
-      "success": "Order updated (mock)."
+      "success": "Order updated.",
+      "availability": {
+        "helper": "Only warehouses with enough stock stay selectable.",
+        "loading": "Checking warehouse availability…",
+        "fetchError": "Unable to verify availability right now.",
+        "sufficient": "Stock OK",
+        "insufficient": "Insufficient stock",
+        "unavailable": "Unavailable",
+        "none": "No warehouse currently matches the requested quantities."
+      }
+    },
+    "messages": {
+      "empty": "No supply orders yet.",
+      "refresh": "List refreshed.",
+      "fetchError": "Unable to load supply orders. Try again shortly.",
+      "actionError": "Action failed. Please retry."
     }
   },
   "appointments": {
     "title": "Appointments",
-    "subtitle": "Mock planning aligned with POST /appointments and PATCH /appointments/{id} (see doc/endpoints.md).",
+    "subtitle": "Connected view aligned with GET/POST/PATCH appointments endpoints (see doc/endpoints.md).",
     "cta": {
       "back": "Back to dashboard",
       "new": "Plan appointment",
@@ -845,8 +868,13 @@
     },
     "messages": {
       "empty": "No appointments yet.",
-      "created": "Appointment created (mock).",
-      "updated": "Appointment updated (mock)."
+      "created": "Appointment created.",
+      "updated": "Appointment updated.",
+      "fetchError": "Unable to load appointments. Try again shortly.",
+      "createError": "Unable to create the appointment. Please retry.",
+      "updateError": "Unable to update the appointment. Please retry.",
+      "supplyOrderFallback": "Order #{{id}}",
+      "truckFallback": "Truck #{{id}}"
     },
     "create": {
       "title": "Plan an appointment",
@@ -913,6 +941,11 @@
     },
     "create": {
       "title": "Add menu item",
+      "inventoryLabel": "Warehouse ingredient",
+      "inventoryPlaceholder": "Select an ingredient",
+      "inventoryLoading": "Loading warehouse items…",
+      "inventoryEmpty": "No warehouse items available.",
+      "alreadyInMenu": "Already in menu",
       "nameLabel": "Name",
       "priceLabel": "Price (EUR)",
       "pointsLabel": "Points price (optional)",
@@ -933,17 +966,27 @@
     "validation": {
       "name": "Please enter a name.",
       "price": "Price must be greater than zero.",
-      "points": "Points price must be greater than zero."
+      "points": "Points price must be greater than zero.",
+      "inventory": "Select an ingredient from the warehouse list."
     },
     "messages": {
       "menuMissing": "Create a menu before managing items.",
-      "menuCreated": "Menu created (mock).",
-      "statusUpdated": "Menu status updated (mock).",
-      "itemsRefreshed": "Menu items refreshed (mock).",
-      "itemCreated": "Menu item added (mock).",
-      "itemUpdated": "Menu item updated (mock).",
-      "itemDeleted": "Menu item removed (mock).",
-      "availabilityUpdated": "Availability updated (mock)."
+      "menuCreated": "Menu created.",
+      "menuCreateError": "Unable to create the menu. Try again shortly.",
+      "statusUpdated": "Menu status updated.",
+      "statusUpdateError": "Unable to update the menu status.",
+      "itemsRefreshed": "Menu data refreshed.",
+      "fetchError": "Unable to load the menu. Try again shortly.",
+      "itemsFetchError": "Unable to load menu items. Try again shortly.",
+      "inventoryFetchError": "Unable to load warehouse inventory.",
+      "itemCreated": "Menu item added.",
+      "itemCreateError": "Unable to add the menu item.",
+      "itemUpdated": "Menu item updated.",
+      "itemUpdateError": "Unable to update the menu item.",
+      "itemDeleted": "Menu item removed.",
+      "itemDeleteError": "Unable to delete the menu item.",
+      "availabilityUpdated": "Availability updated.",
+      "availabilityUpdateError": "Unable to update availability."
     }
   }
 }

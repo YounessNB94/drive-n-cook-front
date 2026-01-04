@@ -13,18 +13,12 @@ import RevenueOverviewPage from './pages/Revenues/RevenueOverviewPage';
 import ReportsPage from './pages/Reports/ReportsPage';
 import MenuPage from './pages/Menu/MenuPage';
 import CustomerOrdersPage from './pages/CustomerOrders/CustomerOrdersPage';
+import CreateCustomerOrderPage from './pages/CustomerOrders/CreateCustomerOrderPage';
 import LoyaltyCardsPage from './pages/LoyaltyCards/LoyaltyCardsPage';
 import TruckMaintenancePage from './pages/Trucks/TruckMaintenancePage';
 import IncidentDetailPage from './pages/Incidents/IncidentDetailPage';
-import {
-  Franchisee,
-  Incident,
-  IncidentSeverity,
-  mockFocusedIncidentId,
-  mockTruckIncidents,
-  mockTrucks,
-  mockFranchisee,
-} from './mocks/dashboardData';
+import { Incident, ProfilePreferences, Truck } from './types/api';
+import { useFranchiseeProfile, ProfileSubmitPayload } from './hooks/useFranchiseeProfile';
 import Header from './components/layout/Header';
 import theme from './theme';
 import './App.css';
@@ -43,61 +37,43 @@ type AppView =
   | 'reports'
   | 'menu'
   | 'customerOrders'
+  | 'createCustomerOrder'
   | 'loyaltyCards'
   | 'truck'
   | 'incidentDetail';
 
+const DEFAULT_ACCENT_COLOR = '#2F5D50';
+
+const initialProfilePreferences: ProfilePreferences = {
+  accentColor: DEFAULT_ACCENT_COLOR,
+};
+
 const App = (): React.ReactElement => {
   const [isAuthenticated, setIsAuthenticated] = React.useState(false);
   const [view, setView] = React.useState<AppView>('landing');
-  const [selectedIncidentId, setSelectedIncidentId] = React.useState<number | null>(mockFocusedIncidentId);
-  const [incidents, setIncidents] = React.useState<Incident[]>(mockTruckIncidents);
-  const [franchiseeProfile, setFranchiseeProfile] = React.useState<Franchisee>(mockFranchisee);
+  const [selectedIncident, setSelectedIncident] = React.useState<Incident | null>(null);
+  const [selectedIncidentTruck, setSelectedIncidentTruck] = React.useState<Truck | null>(null);
+  const [orderInCreationId, setOrderInCreationId] = React.useState<number | null>(null);
 
-  const assignedTruck = mockTrucks[0];
+  const {
+    franchisee,
+    preferences,
+    isLoading: isProfileLoading,
+    error: profileError,
+    loadFranchisee,
+    submitProfile,
+    reset: resetProfileState,
+  } = useFranchiseeProfile({ initialPreferences: initialProfilePreferences });
 
-  const filteredIncidents = React.useMemo(() => {
-    if (!assignedTruck) {
-      return [] as Incident[];
+  React.useEffect(() => {
+    if (isAuthenticated) {
+      loadFranchisee().catch(() => undefined);
+    } else {
+      resetProfileState();
     }
-    return incidents.filter((incident) => incident.truckId === assignedTruck.id);
-  }, [assignedTruck, incidents]);
+  }, [isAuthenticated, loadFranchisee, resetProfileState]);
 
-  const selectedIncident = React.useMemo(() => {
-    if (!selectedIncidentId) {
-      return undefined;
-    }
-    return incidents.find((incident) => incident.id === selectedIncidentId);
-  }, [incidents, selectedIncidentId]);
-
-  const selectedIncidentTruck = React.useMemo(() => {
-    if (!selectedIncident) {
-      return undefined;
-    }
-    return mockTrucks.find((truck) => truck.id === selectedIncident.truckId) ?? assignedTruck;
-  }, [assignedTruck, selectedIncident]);
-
-  const franchiseeName = `${franchiseeProfile.firstName} ${franchiseeProfile.lastName}`.trim();
-
-  const handleCreateIncident = (
-    payload: { description: string; severity: IncidentSeverity },
-  ): Incident | null => {
-    if (!assignedTruck) {
-      return null;
-    }
-
-    const newIncident: Incident = {
-      id: Date.now(),
-      truckId: assignedTruck.id,
-      description: payload.description,
-      severity: payload.severity,
-      status: 'OPEN',
-      createdAt: new Date().toISOString(),
-    };
-
-    setIncidents((previous) => [newIncident, ...previous]);
-    return newIncident;
-  };
+  const franchiseeName = franchisee ? `${franchisee.firstName} ${franchisee.lastName}`.trim() : '';
 
   const handleLogin = (): void => {
     setIsAuthenticated(true);
@@ -107,11 +83,15 @@ const App = (): React.ReactElement => {
   const handleLogout = (): void => {
     setIsAuthenticated(false);
     setView('landing');
+    setSelectedIncident(null);
+    setSelectedIncidentTruck(null);
+    resetProfileState();
   };
 
-  const handleUpdateFranchisee = (updatedProfile: Franchisee): void => {
-    setFranchiseeProfile(updatedProfile);
-  };
+  const handleSubmitProfile = React.useCallback(
+    (payload: ProfileSubmitPayload): Promise<void> => submitProfile(payload),
+    [submitProfile],
+  );
 
   const handleNavigateToProfile = (): void => {
     setView('profile');
@@ -157,6 +137,16 @@ const App = (): React.ReactElement => {
     setView('customerOrders');
   };
 
+  const handleStartCreateCustomerOrder = (orderId: number): void => {
+    setOrderInCreationId(orderId);
+    setView('createCustomerOrder');
+  };
+
+  const handleCustomerOrderCreationFinished = (): void => {
+    setOrderInCreationId(null);
+    setView('customerOrders');
+  };
+
   const handleNavigateToLoyaltyCards = (): void => {
     setView('loyaltyCards');
   };
@@ -165,8 +155,9 @@ const App = (): React.ReactElement => {
     setView('truck');
   };
 
-  const handleOpenIncidentDetail = (incidentId: number): void => {
-    setSelectedIncidentId(incidentId);
+  const handleOpenIncidentDetail = (incident: Incident, truck?: Truck | null): void => {
+    setSelectedIncident(incident);
+    setSelectedIncidentTruck(truck ?? null);
     setView('incidentDetail');
   };
 
@@ -180,7 +171,14 @@ const App = (): React.ReactElement => {
       content = <LandingPage />;
     } else if (view === 'profile') {
       content = (
-        <ProfilePage franchisee={franchiseeProfile} onBack={handleBackToDashboard} onUpdate={handleUpdateFranchisee} />
+        <ProfilePage
+          franchisee={franchisee}
+          preferences={preferences}
+          isLoading={isProfileLoading}
+          error={profileError}
+          onBack={handleBackToDashboard}
+          onSubmit={handleSubmitProfile}
+        />
       );
     } else if (view === 'franchiseTerms') {
       content = <FranchiseTermsPage onBack={handleBackToDashboard} />;
@@ -201,24 +199,26 @@ const App = (): React.ReactElement => {
     } else if (view === 'menu') {
       content = <MenuPage onBack={handleBackToDashboard} />;
     } else if (view === 'customerOrders') {
-      content = <CustomerOrdersPage onBack={handleBackToDashboard} />;
+      content = <CustomerOrdersPage onBack={handleBackToDashboard} onStartCreateOrder={handleStartCreateCustomerOrder} />;
+    } else if (view === 'createCustomerOrder') {
+      content = (
+        <CreateCustomerOrderPage
+          orderId={orderInCreationId}
+          onBack={handleNavigateToCustomerOrders}
+          onFinished={handleCustomerOrderCreationFinished}
+        />
+      );
     } else if (view === 'loyaltyCards') {
       content = <LoyaltyCardsPage onBack={handleBackToDashboard} />;
     } else if (view === 'truck') {
       content = (
-        <TruckMaintenancePage
-          truck={assignedTruck}
-          incidents={filteredIncidents}
-          onBack={handleBackToDashboard}
-          onOpenIncidentDetail={handleOpenIncidentDetail}
-          onCreateIncident={handleCreateIncident}
-        />
+        <TruckMaintenancePage onBack={handleBackToDashboard} onOpenIncidentDetail={handleOpenIncidentDetail} />
       );
     } else if (view === 'incidentDetail') {
       content = (
         <IncidentDetailPage
           incident={selectedIncident}
-          truck={selectedIncidentTruck}
+          truck={selectedIncidentTruck ?? undefined}
           onBack={handleNavigateToTruck}
           onOpenTruck={handleNavigateToTruck}
         />
@@ -239,6 +239,7 @@ const App = (): React.ReactElement => {
           onNavigateToCustomerOrders={handleNavigateToCustomerOrders}
           onNavigateToLoyaltyCards={handleNavigateToLoyaltyCards}
           onNavigateToTruck={handleNavigateToTruck}
+          franchisee={franchisee}
         />
       );
     }
@@ -253,9 +254,9 @@ const App = (): React.ReactElement => {
         onLogout={handleLogout}
         onNavigateHome={isAuthenticated ? handleBackToDashboard : undefined}
         onNavigateProfile={isAuthenticated ? handleNavigateToProfile : undefined}
-        userLabel={isAuthenticated ? franchiseeName : undefined}
-        userAvatarUrl={isAuthenticated ? franchiseeProfile.avatarUrl : undefined}
-        userAccentColor={isAuthenticated ? franchiseeProfile.accentColor : undefined}
+        userLabel={isAuthenticated && franchisee ? franchiseeName : undefined}
+        userAvatarUrl={isAuthenticated ? preferences.avatarDataUrl : undefined}
+        userAccentColor={isAuthenticated ? preferences.accentColor : undefined}
       />
       <Box component="main">{content}</Box>
     </ThemeProvider>

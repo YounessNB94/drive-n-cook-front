@@ -1,11 +1,13 @@
 import React from 'react';
 import {
   Alert,
+  AlertColor,
   Box,
   Button,
   Card,
   CardContent,
   Chip,
+  CircularProgress,
   Container,
   Dialog,
   DialogActions,
@@ -13,7 +15,7 @@ import {
   DialogTitle,
   FormControl,
   FormControlLabel,
-  Grid,
+  FormHelperText,
   InputLabel,
   MenuItem,
   Select,
@@ -32,33 +34,35 @@ import {
 import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader';
 import {
+  InventoryItem,
   PaymentMethod,
   SupplyOrder,
   SupplyOrderItem,
   SupplyOrderStatus,
-  mockInventoryByWarehouse,
-  mockSupplyOrderItemsByOrderId,
-  mockSupplyOrders,
-  mockWarehouses,
-} from '../../mocks/dashboardData';
+  SupplyOrderPatch,
+  Warehouse,
+  WarehouseAvailability,
+} from '../../types/api';
+import { supplyOrdersApi, warehousesApi } from '../../services/api';
 
 interface SupplyOrdersPageProps {
   onBack: () => void;
 }
 
+type SupplyOrderWithMetadata = SupplyOrder & { code?: string; pickupWarehouseName?: string };
+
 interface SnackbarState {
   open: boolean;
   message: string;
-}
-
-interface CreateOrderForm {
-  pickupWarehouseId?: number;
-  note?: string;
+  severity?: AlertColor;
 }
 
 interface ItemsDialogState {
   open: boolean;
-  order: SupplyOrder | null;
+  order: SupplyOrderWithMetadata | null;
+  loading: boolean;
+  submitting: boolean;
+  error?: string;
   addItem: {
     inventoryItemId?: number;
     quantity: number;
@@ -68,9 +72,13 @@ interface ItemsDialogState {
 
 interface MetadataDialogState {
   open: boolean;
-  order: SupplyOrder | null;
+  order: SupplyOrderWithMetadata | null;
+  submitting: boolean;
   paymentError?: string;
   warehouseError?: string;
+  availabilityError?: string;
+  availability: WarehouseAvailability[];
+  availabilityLoading: boolean;
   form: {
     status?: SupplyOrderStatus;
     pickupWarehouseId?: number;
@@ -80,48 +88,51 @@ interface MetadataDialogState {
   };
 }
 
+const initialItemsDialogState: ItemsDialogState = {
+  open: false,
+  order: null,
+  loading: false,
+  submitting: false,
+  error: undefined,
+  addItem: { quantity: 1 },
+};
+
+const initialMetadataDialogState: MetadataDialogState = {
+  open: false,
+  order: null,
+  submitting: false,
+  paymentError: undefined,
+  warehouseError: undefined,
+  availabilityError: undefined,
+  availability: [],
+  availabilityLoading: false,
+  form: {},
+};
+
 const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
 
-  const [orders, setOrders] = React.useState<SupplyOrder[]>(() => [...mockSupplyOrders]);
-  const [orderItems, setOrderItems] = React.useState<Record<number, SupplyOrderItem[]>>(() => {
-    const clone: Record<number, SupplyOrderItem[]> = {};
-    Object.entries(mockSupplyOrderItemsByOrderId).forEach(([orderId, items]) => {
-      clone[Number(orderId)] = items.map((item) => ({ ...item }));
-    });
-    return clone;
-  });
+  const [orders, setOrders] = React.useState<SupplyOrderWithMetadata[]>([]);
+  const [warehouses, setWarehouses] = React.useState<Warehouse[]>([]);
+  const [inventoryCatalog, setInventoryCatalog] = React.useState<InventoryItem[]>([]);
+  const [inventoryLoading, setInventoryLoading] = React.useState(false);
+  const [inventoryError, setInventoryError] = React.useState<string | null>(null);
+  const [orderItems, setOrderItems] = React.useState<Record<number, SupplyOrderItem[]>>({});
+  const [loading, setLoading] = React.useState(true);
+  const [dataError, setDataError] = React.useState<string | null>(null);
   const [createDialogOpen, setCreateDialogOpen] = React.useState(false);
-  const [createForm, setCreateForm] = React.useState<CreateOrderForm>({});
-  const [createError, setCreateError] = React.useState<string | null>(null);
-  const [itemsDialog, setItemsDialog] = React.useState<ItemsDialogState>({
-    open: false,
-    order: null,
-    addItem: { quantity: 1 },
-  });
-  const [metadataDialog, setMetadataDialog] = React.useState<MetadataDialogState>({
-    open: false,
-    order: null,
-    form: {},
-  });
+  const [createSubmitting, setCreateSubmitting] = React.useState(false);
+  const [itemsDialog, setItemsDialog] = React.useState<ItemsDialogState>(initialItemsDialogState);
+  const [metadataDialog, setMetadataDialog] = React.useState<MetadataDialogState>(initialMetadataDialogState);
   const [snackbarState, setSnackbarState] = React.useState<SnackbarState>({ open: false, message: '' });
+  const [itemUpdatingId, setItemUpdatingId] = React.useState<number | null>(null);
 
   const warehouseMap = React.useMemo(() => {
     const map = new Map<number, string>();
-    mockWarehouses.forEach((warehouse) => map.set(warehouse.id, warehouse.name));
+    warehouses.forEach((warehouse) => map.set(warehouse.id, warehouse.name));
     return map;
-  }, []);
-
-  const inventoryOptions = React.useMemo(() => {
-    const collection = new Map<number, { label: string; unit: string }>();
-    Object.values(mockInventoryByWarehouse).forEach((items) => {
-      items.forEach((item) => {
-        collection.set(item.id, { label: item.name, unit: item.unit });
-      });
-    });
-    return Array.from(collection.entries()).map(([id, value]) => ({ id, ...value }));
-  }, []);
+  }, [warehouses]);
 
   const statusOptions: SupplyOrderStatus[] = ['DRAFT', 'CONFIRMED', 'READY', 'COLLECTED'];
   const paymentMethods: PaymentMethod[] = ['CASH', 'CARD', 'BANK_TRANSFER'];
@@ -130,52 +141,146 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(isoDate));
   };
 
-  const handleRefresh = (): void => {
-    setOrders([...mockSupplyOrders]);
-    const clone: Record<number, SupplyOrderItem[]> = {};
-    Object.entries(mockSupplyOrderItemsByOrderId).forEach(([orderId, items]) => {
-      clone[Number(orderId)] = items.map((item) => ({ ...item }));
-    });
-    setOrderItems(clone);
-  };
-
-  const handleCreateSubmit = (): void => {
-    if (!createForm.pickupWarehouseId) {
-      setCreateError(t('supplyOrders.create.validation.warehouseRequired'));
-      return;
+  const getWarehouseName = (warehouseId?: number): string => {
+    if (!warehouseId) {
+      return '—';
     }
-
-    const nextId = orders.reduce((max, order) => Math.max(max, order.id), 0) + 1;
-    const nowIso = new Date().toISOString();
-    const warehouseName = warehouseMap.get(createForm.pickupWarehouseId);
-
-    const newOrder: SupplyOrder = {
-      id: nextId,
-      code: `SO-${nextId}`,
-      status: 'DRAFT',
-      pickupWarehouseId: createForm.pickupWarehouseId,
-      pickupWarehouseName: warehouseName,
-      paid: false,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-    };
-
-    setOrders((prev) => [newOrder, ...prev]);
-    setOrderItems((prev) => ({ ...prev, [nextId]: [] }));
-    setCreateForm({});
-    setCreateDialogOpen(false);
-    setSnackbarState({ open: true, message: t('supplyOrders.create.success') });
+    return warehouseMap.get(warehouseId) ?? '—';
   };
 
-  const handleOpenItemsDialog = (order: SupplyOrder): void => {
+  const loadInventoryCatalog = React.useCallback(
+    async (warehouseList: Warehouse[]) => {
+      if (warehouseList.length === 0) {
+        setInventoryCatalog([]);
+        return;
+      }
+      setInventoryLoading(true);
+      setInventoryError(null);
+      try {
+        const responses = await Promise.all(
+          warehouseList.map((warehouse) =>
+            warehousesApi
+              .inventory(warehouse.id)
+              .catch((error) => {
+                console.error(error);
+                return [] as InventoryItem[];
+              }),
+          ),
+        );
+        const catalogMap = new Map<number, InventoryItem>();
+        responses.forEach((items) => {
+          items.forEach((item) => {
+            if (!catalogMap.has(item.id)) {
+              catalogMap.set(item.id, item);
+            }
+          });
+        });
+        setInventoryCatalog(Array.from(catalogMap.values()));
+      } catch (error) {
+        console.error(error);
+        setInventoryCatalog([]);
+        setInventoryError(t('supplyOrders.items.catalogError'));
+      } finally {
+        setInventoryLoading(false);
+      }
+    },
+    [t],
+  );
+
+  const loadData = React.useCallback(async () => {
+    setLoading(true);
+    setDataError(null);
+    try {
+      const [ordersResponse, warehousesResponse] = await Promise.all([supplyOrdersApi.list(), warehousesApi.list()]);
+      setOrders(ordersResponse);
+      setWarehouses(warehousesResponse);
+      setOrderItems({});
+      void loadInventoryCatalog(warehousesResponse);
+    } catch (error) {
+      console.error(error);
+      setOrders([]);
+      setDataError(t('supplyOrders.messages.fetchError'));
+    } finally {
+      setLoading(false);
+    }
+  }, [loadInventoryCatalog, t]);
+
+  React.useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const handleRefresh = (): void => {
+    void loadData();
+  };
+
+  const fetchWarehouseAvailability = React.useCallback(
+    async (orderId: number) => {
+      setMetadataDialog((prev) => ({
+        ...prev,
+        availabilityLoading: true,
+        availabilityError: undefined,
+      }));
+      try {
+        const availability = await warehousesApi.availability(orderId);
+        setMetadataDialog((prev) => ({
+          ...prev,
+          availabilityLoading: false,
+          availability,
+        }));
+      } catch (error) {
+        console.error(error);
+        setMetadataDialog((prev) => ({
+          ...prev,
+          availabilityLoading: false,
+          availability: [],
+          availabilityError: t('supplyOrders.metadata.availability.fetchError'),
+        }));
+      }
+    },
+    [t],
+  );
+
+  const handleCreateSubmit = async (): Promise<void> => {
+    setCreateSubmitting(true);
+    try {
+      const created = await supplyOrdersApi.create({});
+      setOrders((prev) => [created, ...prev]);
+      setCreateDialogOpen(false);
+      setSnackbarState({ open: true, message: t('supplyOrders.create.success'), severity: 'success' });
+      setTimeout(() => {
+        handleOpenItemsDialog(created);
+      }, 0);
+    } catch (error) {
+      console.error(error);
+      setSnackbarState({ open: true, message: t('supplyOrders.messages.actionError'), severity: 'error' });
+    } finally {
+      setCreateSubmitting(false);
+    }
+  };
+
+  const fetchOrderItems = async (order: SupplyOrderWithMetadata): Promise<void> => {
+    setItemsDialog((prev) => ({ ...prev, loading: true, error: undefined }));
+    try {
+      const itemsResponse = await supplyOrdersApi.items(order.id);
+      setOrderItems((prev) => ({ ...prev, [order.id]: itemsResponse }));
+      setItemsDialog((prev) => ({ ...prev, loading: false }));
+    } catch (error) {
+      console.error(error);
+      setItemsDialog((prev) => ({ ...prev, loading: false, error: t('supplyOrders.items.loadError') }));
+    }
+  };
+
+  const handleOpenItemsDialog = (order: SupplyOrderWithMetadata): void => {
     setItemsDialog({
+      ...initialItemsDialogState,
       open: true,
       order,
-      addItem: { quantity: 1 },
+      loading: true,
     });
+    void fetchOrderItems(order);
   };
 
-  const handleAddItem = (): void => {
+  const handleAddItem = async (): Promise<void> => {
     if (!itemsDialog.order) {
       return;
     }
@@ -194,57 +299,54 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
       }));
       return;
     }
-
-    const option = inventoryOptions.find((item) => item.id === inventoryItemId);
-    if (!option) {
-      return;
+    setItemsDialog((prev) => ({ ...prev, submitting: true, addItem: { ...prev.addItem, error: undefined } }));
+    try {
+      const created = await supplyOrdersApi.addItem(itemsDialog.order.id, { inventoryItemId, quantity });
+      setOrderItems((prev) => ({
+        ...prev,
+        [itemsDialog.order!.id]: [...(prev[itemsDialog.order!.id] ?? []), created],
+      }));
+      setItemsDialog((prev) => ({
+        ...prev,
+        submitting: false,
+        addItem: { quantity: 1 },
+      }));
+      setSnackbarState({ open: true, message: t('supplyOrders.items.success'), severity: 'success' });
+    } catch (error) {
+      console.error(error);
+      setItemsDialog((prev) => ({
+        ...prev,
+        submitting: false,
+        addItem: { ...prev.addItem, error: t('supplyOrders.messages.actionError') },
+      }));
     }
-
-    const nextItemId = Object.values(orderItems)
-      .flat()
-      .reduce((max, item) => Math.max(max, item.id), 0) + 1;
-
-    const newItem: SupplyOrderItem = {
-      id: nextItemId,
-      supplyOrderId: itemsDialog.order.id,
-      inventoryItemId,
-      inventoryItemName: option.label,
-      unit: option.unit,
-      quantity,
-    };
-
-    setOrderItems((prev) => ({
-      ...prev,
-      [itemsDialog.order!.id]: [...(prev[itemsDialog.order!.id] ?? []), newItem],
-    }));
-    setItemsDialog((prev) => ({
-      ...prev,
-      addItem: { quantity: 1 },
-    }));
-    setSnackbarState({ open: true, message: t('supplyOrders.items.success') });
   };
 
-  const handleItemQuantityChange = (orderId: number, itemId: number, nextQuantity: number): void => {
+  const handleItemQuantityChange = async (orderId: number, itemId: number, nextQuantity: number): Promise<void> => {
     if (Number.isNaN(nextQuantity) || nextQuantity <= 0) {
       return;
     }
-    setOrderItems((prev) => ({
-      ...prev,
-      [orderId]: (prev[orderId] ?? []).map((item) =>
-        item.id === itemId
-          ? {
-              ...item,
-              quantity: nextQuantity,
-            }
-          : item,
-      ),
-    }));
+    setItemUpdatingId(itemId);
+    try {
+      const updated = await supplyOrdersApi.updateItem(orderId, itemId, { quantity: nextQuantity });
+      setOrderItems((prev) => ({
+        ...prev,
+        [orderId]: (prev[orderId] ?? []).map((item) => (item.id === itemId ? updated : item)),
+      }));
+    } catch (error) {
+      console.error(error);
+      setSnackbarState({ open: true, message: t('supplyOrders.messages.actionError'), severity: 'error' });
+    } finally {
+      setItemUpdatingId(null);
+    }
   };
 
-  const handleOpenMetadataDialog = (order: SupplyOrder): void => {
+  const handleOpenMetadataDialog = (order: SupplyOrderWithMetadata): void => {
     setMetadataDialog({
+      ...initialMetadataDialogState,
       open: true,
       order,
+      availabilityLoading: true,
       form: {
         status: order.status,
         pickupWarehouseId: order.pickupWarehouseId,
@@ -253,9 +355,10 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
         paymentRef: order.paymentRef,
       },
     });
+    void fetchWarehouseAvailability(order.id);
   };
 
-  const handleMetadataSubmit = (): void => {
+  const handleMetadataSubmit = async (): Promise<void> => {
     if (!metadataDialog.order) {
       return;
     }
@@ -274,37 +377,39 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
       return;
     }
 
-    const warehouseName = warehouseMap.get(form.pickupWarehouseId);
+    const payload: SupplyOrderPatch = {
+      pickupWarehouseId: form.pickupWarehouseId,
+      status: form.status,
+      paid: Boolean(form.paid),
+      paymentMethod: form.paid ? form.paymentMethod : undefined,
+      paymentRef: form.paid ? form.paymentRef?.trim() || undefined : undefined,
+    };
 
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === metadataDialog.order!.id
-          ? {
-              ...order,
-              status: form.status ?? order.status,
-              pickupWarehouseId: form.pickupWarehouseId,
-              pickupWarehouseName: warehouseName,
-              paid: Boolean(form.paid),
-              paymentMethod: form.paid ? form.paymentMethod : undefined,
-              paymentRef: form.paid ? form.paymentRef?.trim() || undefined : undefined,
-              updatedAt: new Date().toISOString(),
-            }
-          : order,
-      ),
-    );
-
-    setMetadataDialog({ open: false, order: null, form: {} });
-    setSnackbarState({ open: true, message: t('supplyOrders.metadata.success') });
+    setMetadataDialog((prev) => ({ ...prev, submitting: true }));
+    try {
+      const updated = await supplyOrdersApi.update(metadataDialog.order.id, payload);
+      setOrders((prev) => prev.map((order) => (order.id === updated.id ? updated : order)));
+      setItemsDialog((prev) => (prev.order?.id === updated.id ? { ...prev, order: updated } : prev));
+      setMetadataDialog({ ...initialMetadataDialogState });
+      setSnackbarState({ open: true, message: t('supplyOrders.metadata.success'), severity: 'success' });
+    } catch (error) {
+      console.error(error);
+      setMetadataDialog((prev) => ({ ...prev, submitting: false }));
+      setSnackbarState({ open: true, message: t('supplyOrders.messages.actionError'), severity: 'error' });
+    }
   };
 
   const handleCloseDialogs = (): void => {
     setCreateDialogOpen(false);
-    setCreateForm({});
-    setItemsDialog({ open: false, order: null, addItem: { quantity: 1 } });
-    setMetadataDialog({ open: false, order: null, form: {} });
+    setItemsDialog({ ...initialItemsDialogState });
+    setMetadataDialog({ ...initialMetadataDialogState });
   };
 
-  const handleCloseSnackbar = (): void => setSnackbarState({ open: false, message: '' });
+  const handleCloseSnackbar = (): void =>
+    setSnackbarState((prev) => ({
+      ...prev,
+      open: false,
+    }));
 
   const renderStatusChip = (status: SupplyOrderStatus): React.ReactElement => {
     const colorMap: Record<SupplyOrderStatus, 'default' | 'warning' | 'info' | 'success'> = {
@@ -330,6 +435,64 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
     />
   );
 
+  const currentOrderItems = itemsDialog.order ? orderItems[itemsDialog.order.id] ?? [] : [];
+
+  const currentInventoryOptions = React.useMemo(() => inventoryCatalog, [inventoryCatalog]);
+
+  const inventoryLookup = React.useMemo(() => {
+    const map = new Map<number, InventoryItem>();
+    currentInventoryOptions.forEach((item: InventoryItem) => map.set(item.id, item));
+    return map;
+  }, [currentInventoryOptions]);
+
+  const warehouseAvailabilityMap = React.useMemo(() => {
+    const map = new Map<number, WarehouseAvailability>();
+    metadataDialog.availability.forEach((item) => map.set(item.warehouseId, item));
+    return map;
+  }, [metadataDialog.availability]);
+
+  const hasSufficientWarehouse = React.useMemo(
+    () => metadataDialog.availability.some((item) => item.sufficient),
+    [metadataDialog.availability],
+  );
+
+  const getWarehouseAvailabilityInfo = React.useCallback(
+    (warehouseId: number) => {
+      const info = warehouseAvailabilityMap.get(warehouseId);
+      if (!info) {
+        return {
+          label: t('supplyOrders.metadata.availability.unavailable'),
+          selectable: false,
+          color: 'text.secondary' as const,
+        };
+      }
+      if (info.sufficient) {
+        return {
+          label: t('supplyOrders.metadata.availability.sufficient'),
+          selectable: true,
+          color: 'success.main' as const,
+        };
+      }
+      return {
+        label: t('supplyOrders.metadata.availability.insufficient'),
+        selectable: false,
+        color: 'warning.main' as const,
+      };
+    },
+    [t, warehouseAvailabilityMap],
+  );
+
+  const resolveInventoryInfo = React.useCallback(
+    (item: SupplyOrderItem) => {
+      const info = inventoryLookup.get(item.inventoryItemId);
+      return {
+        name: info?.name ?? t('supplyOrders.items.inventoryFallback', { id: item.inventoryItemId }),
+        unit: info?.unit ?? '—',
+      };
+    },
+    [inventoryLookup, t],
+  );
+
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
@@ -341,19 +504,32 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
         />
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mb={3}>
-          <Button variant="contained" onClick={() => setCreateDialogOpen(true)}>
+          <Button
+            variant="contained"
+            onClick={() => setCreateDialogOpen(true)}
+            disabled={warehouses.length === 0}
+          >
             {t('supplyOrders.cta.new')}
           </Button>
-          <Button variant="outlined" onClick={handleRefresh}>
+          <Button variant="outlined" onClick={handleRefresh} disabled={loading}>
             {t('supplyOrders.cta.refresh')}
           </Button>
         </Stack>
 
         <Card>
           <CardContent>
-            {orders.length === 0 ? (
+            {dataError && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {dataError}
+              </Alert>
+            )}
+            {loading ? (
+              <Box display="flex" justifyContent="center" py={4}>
+                <CircularProgress />
+              </Box>
+            ) : orders.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
-                —
+                {t('supplyOrders.messages.empty')}
               </Typography>
             ) : (
               <TableContainer>
@@ -371,9 +547,9 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
                   <TableBody>
                     {orders.map((order) => (
                       <TableRow key={order.id} hover>
-                        <TableCell>{order.code}</TableCell>
+                        <TableCell>{order.code ?? `#${order.id}`}</TableCell>
                         <TableCell>{renderStatusChip(order.status)}</TableCell>
-                        <TableCell>{order.pickupWarehouseName ?? '—'}</TableCell>
+                        <TableCell>{getWarehouseName(order.pickupWarehouseId)}</TableCell>
                         <TableCell>
                           {renderPaidChip(order.paid)}
                           {order.paymentMethod && (
@@ -406,39 +582,15 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
       <Dialog open={createDialogOpen} onClose={handleCloseDialogs} fullWidth maxWidth="sm">
         <DialogTitle>{t('supplyOrders.create.title')}</DialogTitle>
         <DialogContent>
-          <Stack spacing={2} py={1}>
-            <FormControl fullWidth error={Boolean(createError)}>
-              <InputLabel id="create-warehouse-label">{t('supplyOrders.create.warehouseLabel')}</InputLabel>
-              <Select
-                labelId="create-warehouse-label"
-                label={t('supplyOrders.create.warehouseLabel')}
-                value={createForm.pickupWarehouseId ?? ''}
-                onChange={(event) => {
-                  setCreateForm({ ...createForm, pickupWarehouseId: Number(event.target.value) });
-                  setCreateError(null);
-                }}
-              >
-                <MenuItem value="">{t('supplyOrders.create.warehousePlaceholder')}</MenuItem>
-                {mockWarehouses.map((warehouse) => (
-                  <MenuItem key={warehouse.id} value={warehouse.id}>
-                    {warehouse.name}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            {createError && <Alert severity="warning">{createError}</Alert>}
-            <TextField
-              label={t('supplyOrders.create.noteLabel')}
-              value={createForm.note ?? ''}
-              onChange={(event) => setCreateForm({ ...createForm, note: event.target.value })}
-              multiline
-              minRows={3}
-            />
-          </Stack>
+          <Typography variant="body2" color="text.secondary" py={1}>
+            {t('supplyOrders.create.confirmationHelper')}
+          </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseDialogs}>{t('supplyOrders.create.cancel')}</Button>
-          <Button variant="contained" onClick={handleCreateSubmit}>
+          <Button onClick={handleCloseDialogs} disabled={createSubmitting}>
+            {t('supplyOrders.create.cancel')}
+          </Button>
+          <Button variant="contained" onClick={() => void handleCreateSubmit()} disabled={createSubmitting}>
             {t('supplyOrders.create.submit')}
           </Button>
         </DialogActions>
@@ -451,8 +603,16 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
             <Typography variant="body2" color="text.secondary">
               —
             </Typography>
+          ) : itemsDialog.loading ? (
+            <Box display="flex" justifyContent="center" py={3}>
+              <CircularProgress size={24} />
+            </Box>
           ) : (
             <Stack spacing={3} py={1}>
+              {itemsDialog.error && <Alert severity="error">{itemsDialog.error}</Alert>}
+              {!itemsDialog.order.pickupWarehouseId && (
+                <Alert severity="info">{t('supplyOrders.items.noWarehouse')}</Alert>
+              )}
               <TableContainer>
                 <Table size="small">
                   <TableHead>
@@ -463,32 +623,40 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {(orderItems[itemsDialog.order.id] ?? []).length === 0 ? (
+                    {currentOrderItems.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={3}>{t('supplyOrders.items.empty')}</TableCell>
                       </TableRow>
                     ) : (
-                      (orderItems[itemsDialog.order.id] ?? []).map((item) => (
-                        <TableRow key={item.id}>
-                          <TableCell>{item.inventoryItemName}</TableCell>
-                          <TableCell>{item.unit}</TableCell>
-                          <TableCell>
-                            <TextField
-                              type="number"
-                              size="small"
-                              value={item.quantity}
-                              onChange={(event) =>
-                                handleItemQuantityChange(
-                                  itemsDialog.order!.id,
-                                  item.id,
-                                  Number(event.target.value),
-                                )
-                              }
-                              inputProps={{ min: 1 }}
-                            />
-                          </TableCell>
-                        </TableRow>
-                      ))
+                      currentOrderItems.map((item) => {
+                        const info = resolveInventoryInfo(item);
+                        return (
+                          <TableRow key={item.id}>
+                            <TableCell>{info.name}</TableCell>
+                            <TableCell>{info.unit}</TableCell>
+                            <TableCell>
+                              <TextField
+                                type="number"
+                                size="small"
+                                value={item.quantity}
+                                onChange={(event) => {
+                                  const { value } = event.target;
+                                  if (value === '') {
+                                    return;
+                                  }
+                                  const parsed = Number(value);
+                                  if (Number.isNaN(parsed)) {
+                                    return;
+                                  }
+                                  void handleItemQuantityChange(itemsDialog.order!.id, item.id, parsed);
+                                }}
+                                inputProps={{ min: 1 }}
+                                disabled={itemUpdatingId === item.id}
+                              />
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
                     )}
                   </TableBody>
                 </Table>
@@ -506,14 +674,21 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
                     onChange={(event) =>
                       setItemsDialog((prev) => ({
                         ...prev,
-                        addItem: { ...prev.addItem, inventoryItemId: Number(event.target.value), error: undefined },
+                        addItem: {
+                          ...prev.addItem,
+                          inventoryItemId: event.target.value === '' ? undefined : Number(event.target.value),
+                          error: undefined,
+                        },
                       }))
+                    }
+                    disabled={
+                      inventoryLoading || currentInventoryOptions.length === 0 || itemsDialog.submitting
                     }
                   >
                     <MenuItem value="">{t('supplyOrders.items.add.inventoryPlaceholder')}</MenuItem>
-                    {inventoryOptions.map((option) => (
+                    {currentInventoryOptions.map((option: InventoryItem) => (
                       <MenuItem key={option.id} value={option.id}>
-                        {option.label}
+                        {option.name} · {option.unit}
                       </MenuItem>
                     ))}
                   </Select>
@@ -529,8 +704,13 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
                     }))
                   }
                   inputProps={{ min: 1 }}
+                  disabled={itemsDialog.submitting}
                 />
-                <Button variant="contained" onClick={handleAddItem}>
+                <Button
+                  variant="contained"
+                  onClick={() => void handleAddItem()}
+                  disabled={itemsDialog.submitting || currentInventoryOptions.length === 0 || inventoryLoading}
+                >
                   {t('supplyOrders.items.add.submit')}
                 </Button>
               </Stack>
@@ -560,6 +740,7 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
                       form: { ...prev.form, status: event.target.value as SupplyOrderStatus },
                     }))
                   }
+                  disabled={metadataDialog.submitting}
                 >
                   {statusOptions.map((status) => (
                     <MenuItem key={status} value={status}>
@@ -579,20 +760,51 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
                     setMetadataDialog((prev) => ({
                       ...prev,
                       warehouseError: undefined,
-                      form: { ...prev.form, pickupWarehouseId: Number(event.target.value) },
+                      form: {
+                        ...prev.form,
+                        pickupWarehouseId: event.target.value === '' ? undefined : Number(event.target.value),
+                      },
                     }))
                   }
+                  disabled={metadataDialog.submitting || metadataDialog.availabilityLoading}
                 >
                   <MenuItem value="">
                     {t('supplyOrders.create.warehousePlaceholder')}
                   </MenuItem>
-                  {mockWarehouses.map((warehouse) => (
-                    <MenuItem key={warehouse.id} value={warehouse.id}>
-                      {warehouse.name}
-                    </MenuItem>
-                  ))}
+                  {warehouses.map((warehouse) => {
+                    const availabilityInfo = getWarehouseAvailabilityInfo(warehouse.id);
+                    return (
+                      <MenuItem
+                        key={warehouse.id}
+                        value={warehouse.id}
+                        disabled={!availabilityInfo.selectable}
+                      >
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" width="100%">
+                          <Typography variant="body2">{warehouse.name}</Typography>
+                          <Typography variant="caption" color={availabilityInfo.color} sx={{ ml: 2 }}>
+                            {availabilityInfo.label}
+                          </Typography>
+                        </Stack>
+                      </MenuItem>
+                    );
+                  })}
                 </Select>
+                {!metadataDialog.availabilityLoading && (
+                  <FormHelperText>{t('supplyOrders.metadata.availability.helper')}</FormHelperText>
+                )}
               </FormControl>
+              {metadataDialog.availabilityLoading && (
+                <Stack direction="row" spacing={1} alignItems="center">
+                  <CircularProgress size={16} />
+                  <Typography variant="caption" color="text.secondary">
+                    {t('supplyOrders.metadata.availability.loading')}
+                  </Typography>
+                </Stack>
+              )}
+              {metadataDialog.availabilityError && <Alert severity="error">{metadataDialog.availabilityError}</Alert>}
+              {!metadataDialog.availabilityLoading && !metadataDialog.availabilityError && !hasSufficientWarehouse && (
+                <Alert severity="warning">{t('supplyOrders.metadata.availability.none')}</Alert>
+              )}
               {metadataDialog.warehouseError && <Alert severity="warning">{metadataDialog.warehouseError}</Alert>}
 
               <FormControlLabel
@@ -603,15 +815,26 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
                       setMetadataDialog((prev) => ({
                         ...prev,
                         paymentError: undefined,
-                        form: { ...prev.form, paid: event.target.checked },
+                        form: {
+                          ...prev.form,
+                          paid: event.target.checked,
+                          ...(event.target.checked
+                            ? {}
+                            : { paymentMethod: undefined, paymentRef: undefined }),
+                        },
                       }))
                     }
+                    disabled={metadataDialog.submitting}
                   />
                 }
                 label={t('supplyOrders.metadata.paymentSwitch')}
               />
 
-              <FormControl fullWidth disabled={!metadataDialog.form.paid} error={Boolean(metadataDialog.paymentError)}>
+              <FormControl
+                fullWidth
+                disabled={!metadataDialog.form.paid || metadataDialog.submitting}
+                error={Boolean(metadataDialog.paymentError)}
+              >
                 <InputLabel id="payment-method-label">
                   {t('supplyOrders.metadata.paymentMethodLabel')}
                 </InputLabel>
@@ -646,14 +869,16 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
                     form: { ...prev.form, paymentRef: event.target.value },
                   }))
                 }
-                disabled={!metadataDialog.form.paid}
+                disabled={!metadataDialog.form.paid || metadataDialog.submitting}
               />
             </Stack>
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={handleCloseDialogs}>{t('supplyOrders.metadata.cancel')}</Button>
-          <Button variant="contained" onClick={handleMetadataSubmit}>
+          <Button onClick={handleCloseDialogs} disabled={metadataDialog.submitting}>
+            {t('supplyOrders.metadata.cancel')}
+          </Button>
+          <Button variant="contained" onClick={() => void handleMetadataSubmit()} disabled={metadataDialog.submitting}>
             {t('supplyOrders.metadata.submit')}
           </Button>
         </DialogActions>
@@ -665,7 +890,7 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
         onClose={handleCloseSnackbar}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
-        <Alert severity="success" onClose={handleCloseSnackbar} sx={{ width: '100%' }}>
+        <Alert severity={snackbarState.severity ?? 'success'} onClose={handleCloseSnackbar} sx={{ width: '100%' }}>
           {snackbarState.message}
         </Alert>
       </Snackbar>

@@ -1,9 +1,11 @@
 import React from 'react';
 import {
+  Alert,
   Box,
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Container,
   Divider,
   Grid,
@@ -11,13 +13,8 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import {
-  mockAppointments,
-  mockApplications,
-  mockFranchisee,
-  mockSalesSnapshot,
-  mockSupplyOrders,
-} from '../../mocks/dashboardData';
+import { appointmentsApi, franchiseApplicationsApi, salesApi, supplyOrdersApi } from '../../services/api';
+import { Appointment, FranchiseApplication, Franchisee, Sale, SupplyOrder } from '../../types/api';
 
 interface DashboardPageProps {
   onNavigateToProfile: () => void;
@@ -33,6 +30,7 @@ interface DashboardPageProps {
   onNavigateToCustomerOrders: () => void;
   onNavigateToLoyaltyCards: () => void;
   onNavigateToTruck: () => void;
+  franchisee?: Franchisee | null;
 }
 
 const DashboardPage = ({
@@ -49,9 +47,42 @@ const DashboardPage = ({
   onNavigateToCustomerOrders,
   onNavigateToLoyaltyCards,
   onNavigateToTruck,
+  franchisee,
 }: DashboardPageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
+
+  const [applications, setApplications] = React.useState<FranchiseApplication[]>([]);
+  const [supplyOrders, setSupplyOrders] = React.useState<SupplyOrder[]>([]);
+  const [appointments, setAppointments] = React.useState<Appointment[]>([]);
+  const [sales, setSales] = React.useState<Sale[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+
+  const loadDashboardData = React.useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const [fetchedApplications, fetchedOrders, fetchedAppointments, fetchedSales] = await Promise.all([
+        franchiseApplicationsApi.list(),
+        supplyOrdersApi.list(),
+        appointmentsApi.list(),
+        salesApi.list({}),
+      ]);
+      setApplications(fetchedApplications);
+      setSupplyOrders(fetchedOrders);
+      setAppointments(fetchedAppointments);
+      setSales(fetchedSales);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : String(loadError));
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadDashboardData();
+  }, [loadDashboardData]);
 
   const formatDate = (isoDate?: string, withTime = false): string => {
     if (!isoDate) {
@@ -64,10 +95,57 @@ const DashboardPage = ({
     return new Intl.DateTimeFormat(locale, options).format(date);
   };
 
-  const pendingApplications = mockApplications.filter((application) => application.status === 'PENDING');
-  const latestApplication = mockApplications[0];
-  const nextSupplyOrder = mockSupplyOrders[0];
-  const upcomingAppointment = mockAppointments[0];
+  const pendingApplications = React.useMemo(
+    () => applications.filter((application) => application.status === 'PENDING'),
+    [applications],
+  );
+
+  const latestApplication = applications[0];
+  const nextSupplyOrder = supplyOrders[0];
+  const upcomingAppointment = appointments[0];
+
+  const salesSnapshot = React.useMemo(() => {
+    if (sales.length === 0) {
+      return { todayAmount: 0, trendVsYesterday: 0 };
+    }
+    const now = new Date();
+    const todayKey = now.toISOString().slice(0, 10);
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    const yesterdayKey = yesterday.toISOString().slice(0, 10);
+
+    let todayAmount = 0;
+    let yesterdayAmount = 0;
+
+    sales.forEach((sale) => {
+      const saleDateKey = sale.date.slice(0, 10);
+      if (saleDateKey === todayKey) {
+        todayAmount += sale.totalAmount;
+      } else if (saleDateKey === yesterdayKey) {
+        yesterdayAmount += sale.totalAmount;
+      }
+    });
+
+    const trend = yesterdayAmount === 0 ? todayAmount : ((todayAmount - yesterdayAmount) / Math.max(yesterdayAmount, 1)) * 100;
+    return {
+      todayAmount,
+      trendVsYesterday: Math.round(trend),
+    };
+  }, [sales]);
+
+  const formatSupplyOrderCode = (order?: SupplyOrder): string => {
+    if (!order) {
+      return '—';
+    }
+    return `#${order.id}`;
+  };
+
+  const formatWarehouseLabel = (warehouseId?: number): string => {
+    if (!warehouseId) {
+      return '—';
+    }
+    return `#${warehouseId}`;
+  };
 
   const summaryCards: Array<{
     key: string;
@@ -93,11 +171,13 @@ const DashboardPage = ({
       key: 'supply',
       title: t('dashboard.summary.supply.title'),
       value: nextSupplyOrder
-        ? t('dashboard.summary.supply.value', { date: formatDate(nextSupplyOrder.plannedDate) })
+        ? t('dashboard.summary.supply.value', {
+            date: formatDate(nextSupplyOrder.updatedAt ?? nextSupplyOrder.createdAt ?? ''),
+          })
         : t('dashboard.upcoming.empty'),
       helper: nextSupplyOrder
         ? t('dashboard.summary.supply.status', {
-            warehouse: nextSupplyOrder.pickupWarehouseName ?? '—',
+            warehouse: formatWarehouseLabel(nextSupplyOrder.pickupWarehouseId),
           })
         : '',
       actionLabel: t('dashboard.cta.manageSupply'),
@@ -107,12 +187,12 @@ const DashboardPage = ({
       key: 'sales',
       title: t('dashboard.summary.sales.title'),
       value: t('dashboard.summary.sales.value', {
-        amount: mockSalesSnapshot.todayAmount.toLocaleString(locale, {
+        amount: salesSnapshot.todayAmount.toLocaleString(locale, {
           minimumFractionDigits: 0,
         }),
       }),
       helper: t('dashboard.summary.sales.status', {
-        trend: mockSalesSnapshot.trendVsYesterday,
+        trend: salesSnapshot.trendVsYesterday,
       }),
       actionLabel: t('dashboard.cta.seeSales'),
       onClick: onNavigateToSales,
@@ -126,7 +206,7 @@ const DashboardPage = ({
       key: `appointment-${upcomingAppointment.id}`,
       title: t('dashboard.upcoming.appointment', {
         type: t(`dashboard.appointmentTypes.${upcomingAppointment.type}`),
-        warehouse: upcomingAppointment.warehouseName,
+        warehouse: formatWarehouseLabel(upcomingAppointment.warehouseId),
       }),
       description: formatDate(upcomingAppointment.datetime, true),
     });
@@ -136,10 +216,10 @@ const DashboardPage = ({
     upcomingItems.push({
       key: `supply-${nextSupplyOrder.id}`,
       title: t('dashboard.upcoming.supply', {
-        code: nextSupplyOrder.code,
+        code: formatSupplyOrderCode(nextSupplyOrder),
         status: t(`dashboard.statuses.${nextSupplyOrder.status}`),
       }),
-      description: formatDate(nextSupplyOrder.plannedDate, true),
+      description: formatDate(nextSupplyOrder.updatedAt ?? nextSupplyOrder.createdAt ?? '', true),
     });
   }
 
@@ -168,13 +248,27 @@ const DashboardPage = ({
             {t('dashboard.welcome.subtitle')}
           </Typography>
           <Typography variant="subtitle2" color="text.secondary">
-            {mockFranchisee.companyName}
+            {franchisee?.companyName ?? '—'}
           </Typography>
+          <Stack direction="row" spacing={2} mt={1}>
+            <Button variant="outlined" onClick={loadDashboardData} disabled={isLoading}>
+              {t('dashboard.cta.refresh')}
+            </Button>
+          </Stack>
+          {error && <Alert severity="error">{error}</Alert>}
         </Stack>
 
         <Typography variant="h5" gutterBottom>
           {t('dashboard.summary.title')}
         </Typography>
+        {isLoading && (
+          <Stack direction="row" spacing={1} alignItems="center" mb={3}>
+            <CircularProgress size={20} />
+            <Typography variant="body2" color="text.secondary">
+              {t('profile.loading')}
+            </Typography>
+          </Stack>
+        )}
         <Grid container spacing={3} mb={4}>
           {summaryCards.map((card) => (
             <Grid key={card.key} item xs={12} md={4}>

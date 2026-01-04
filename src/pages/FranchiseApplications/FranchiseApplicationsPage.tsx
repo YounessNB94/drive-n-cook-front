@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   Chip,
+  CircularProgress,
   Container,
   Dialog,
   DialogActions,
@@ -31,13 +32,13 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader';
+import { franchiseApplicationsApi } from '../../services/api';
 import {
   FranchiseApplication,
   FranchiseApplicationPatch,
   FranchiseApplicationRequest,
   PaymentMethod,
-  mockApplications,
-} from '../../mocks/dashboardData';
+} from '../../types/api';
 
 interface FranchiseApplicationsPageProps {
   onBack: () => void;
@@ -57,7 +58,7 @@ interface PaymentDialogState {
 
 const FranchiseApplicationsPage = ({ onBack }: FranchiseApplicationsPageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
-  const [applications, setApplications] = React.useState<FranchiseApplication[]>(() => [...mockApplications]);
+  const [applications, setApplications] = React.useState<FranchiseApplication[]>([]);
   const [isCreateDialogOpen, setCreateDialogOpen] = React.useState(false);
   const [newApplication, setNewApplication] = React.useState<FranchiseApplicationRequest>({ note: '' });
   const [createError, setCreateError] = React.useState<string | null>(null);
@@ -67,6 +68,8 @@ const FranchiseApplicationsPage = ({ onBack }: FranchiseApplicationsPageProps): 
     application: null,
     form: {},
   });
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
 
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
 
@@ -75,37 +78,48 @@ const FranchiseApplicationsPage = ({ onBack }: FranchiseApplicationsPageProps): 
     return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
   };
 
+  const loadApplications = React.useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const list = await franchiseApplicationsApi.list();
+      setApplications(list);
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : String(loadError));
+      setApplications([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadApplications();
+  }, [loadApplications]);
+
   const handleOpenCreateDialog = (): void => {
     setCreateDialogOpen(true);
     setCreateError(null);
   };
 
-  const handleCreateSubmit = (): void => {
+  const handleCreateSubmit = async (): Promise<void> => {
     if (!newApplication.note.trim()) {
       setCreateError(t('franchiseApplications.create.validation.noteRequired'));
       return;
     }
 
-    setApplications((prev) => {
-      const nextId = prev.reduce((max, app) => Math.max(max, app.id), 0) + 1;
-      const nowIso = new Date().toISOString();
-      const newEntry: FranchiseApplication = {
-        id: nextId,
-        status: 'PENDING',
-        paid: false,
-        createdAt: nowIso,
-        updatedAt: nowIso,
-      };
-      return [newEntry, ...prev];
-    });
-
-    setNewApplication({ note: '' });
-    setCreateDialogOpen(false);
-    setSnackbarState({ open: true, message: t('franchiseApplications.messages.created') });
+    try {
+      await franchiseApplicationsApi.create(newApplication);
+      setNewApplication({ note: '' });
+      setCreateDialogOpen(false);
+      setSnackbarState({ open: true, message: t('franchiseApplications.messages.created') });
+      await loadApplications();
+    } catch (createErr) {
+      setCreateError(createErr instanceof Error ? createErr.message : String(createErr));
+    }
   };
 
   const handleRefresh = (): void => {
-    setApplications([...mockApplications]);
+    loadApplications();
   };
 
   const openPaymentDialog = (application: FranchiseApplication): void => {
@@ -131,7 +145,7 @@ const FranchiseApplicationsPage = ({ onBack }: FranchiseApplicationsPageProps): 
     }));
   };
 
-  const handlePaymentSubmit = (): void => {
+  const handlePaymentSubmit = async (): Promise<void> => {
     const { application, form } = paymentDialog;
     if (!application) {
       return;
@@ -143,22 +157,21 @@ const FranchiseApplicationsPage = ({ onBack }: FranchiseApplicationsPageProps): 
       return;
     }
 
-    setApplications((prev) =>
-      prev.map((item) =>
-        item.id === application.id
-          ? {
-              ...item,
-              paid: isPaid,
-              paymentMethod: isPaid ? (form.paymentMethod as PaymentMethod) : undefined,
-              paymentRef: isPaid ? form.paymentRef?.trim() || undefined : undefined,
-              updatedAt: new Date().toISOString(),
-            }
-          : item,
-      ),
-    );
-
-    setPaymentDialog({ open: false, application: null, form: {} });
-    setSnackbarState({ open: true, message: t('franchiseApplications.messages.paymentUpdated') });
+    try {
+      await franchiseApplicationsApi.updatePayment(application.id, {
+        paid: isPaid,
+        paymentMethod: isPaid ? (form.paymentMethod as PaymentMethod) : undefined,
+        paymentRef: isPaid ? form.paymentRef?.trim() || undefined : undefined,
+      });
+      setPaymentDialog({ open: false, application: null, form: {} });
+      setSnackbarState({ open: true, message: t('franchiseApplications.messages.paymentUpdated') });
+      await loadApplications();
+    } catch (paymentErr) {
+      setPaymentDialog((prev) => ({
+        ...prev,
+        error: paymentErr instanceof Error ? paymentErr.message : String(paymentErr),
+      }));
+    }
   };
 
   const closeDialogs = (): void => {
@@ -215,9 +228,18 @@ const FranchiseApplicationsPage = ({ onBack }: FranchiseApplicationsPageProps): 
           }
         />
 
+        {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+
         <Card>
           <CardContent>
-            {applications.length === 0 ? (
+            {isLoading ? (
+              <Stack direction="row" spacing={1} alignItems="center" py={3}>
+                <CircularProgress size={20} />
+                <Typography variant="body2" color="text.secondary">
+                  {t('profile.loading')}
+                </Typography>
+              </Stack>
+            ) : applications.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 {t('franchiseApplications.messages.empty')}
               </Typography>

@@ -6,6 +6,7 @@ import {
   Card,
   CardContent,
   Chip,
+  CircularProgress,
   Container,
   FormControl,
   Grid,
@@ -26,13 +27,8 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader';
-import {
-  Report,
-  ReportRequestPayload,
-  ReportStatus,
-  ReportType,
-  mockReports,
-} from '../../mocks/dashboardData';
+import { Report, ReportRequest, ReportStatus, ReportType } from '../../types/api';
+import { reportsApi } from '../../services/api';
 
 interface ReportsPageProps {
   onBack: () => void;
@@ -49,7 +45,7 @@ interface SnackbarState {
   message: string;
 }
 
-const defaultForm: ReportRequestPayload = {
+const defaultForm: ReportRequest = {
   type: 'SALES_STATS',
   from: '',
   to: '',
@@ -59,10 +55,31 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
 
-  const [reports, setReports] = React.useState<Report[]>(mockReports);
-  const [formValues, setFormValues] = React.useState<ReportRequestPayload>(defaultForm);
+  const [reports, setReports] = React.useState<Report[]>([]);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [actionInFlight, setActionInFlight] = React.useState(false);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [formValues, setFormValues] = React.useState<ReportRequest>(defaultForm);
   const [formErrors, setFormErrors] = React.useState<FormErrors>({});
   const [snackbarState, setSnackbarState] = React.useState<SnackbarState>({ open: false, message: '' });
+
+  const loadReports = React.useCallback(async () => {
+    setIsLoading(true);
+    setErrorMessage(null);
+    try {
+      const data = await reportsApi.list();
+      setReports(data);
+    } catch (error) {
+      console.error('Failed to load reports', error);
+      setErrorMessage(t('reports.messages.fetchError'));
+    } finally {
+      setIsLoading(false);
+    }
+  }, [t]);
+
+  React.useEffect(() => {
+    loadReports();
+  }, [loadReports]);
 
   const validateForm = (): boolean => {
     const errors: FormErrors = {};
@@ -83,44 +100,58 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
     return Object.keys(errors).length === 0;
   };
 
-  const handleSubmit = (): void => {
+  const handleSubmit = async (): Promise<void> => {
     if (!validateForm()) {
       return;
     }
-    const nextId = reports.reduce((maxId, report) => Math.max(maxId, report.id), 0) + 1;
-    const newReport: Report = {
-      id: nextId,
-      type: formValues.type,
-      from: formValues.from,
-      to: formValues.to || formValues.from,
-      status: 'PENDING',
-      createdAt: new Date().toISOString(),
-    };
-    setReports((prev) => [newReport, ...prev]);
-    setFormValues(defaultForm);
-    setSnackbarState({ open: true, message: t('reports.messages.created') });
+    setActionInFlight(true);
+    try {
+      const payload: ReportRequest = {
+        ...formValues,
+        to: formValues.to || formValues.from,
+      };
+      const created = await reportsApi.request(payload);
+      setReports((prev) => [created, ...prev]);
+      setFormValues(defaultForm);
+      setSnackbarState({ open: true, message: t('reports.messages.created') });
+    } catch (error) {
+      console.error('Failed to request report', error);
+      setSnackbarState({ open: true, message: t('reports.messages.actionError') });
+    } finally {
+      setActionInFlight(false);
+    }
   };
 
-  const handleRefresh = (): void => {
+  const handleRefresh = async (): Promise<void> => {
+    await loadReports();
     setSnackbarState({ open: true, message: t('reports.messages.refresh') });
   };
 
-  const handleDownload = (report: Report): void => {
+  const handleDownload = async (report: Report): Promise<void> => {
     if (report.status !== 'READY') {
       return;
     }
-    setSnackbarState({ open: true, message: t('reports.messages.download') });
+    try {
+      await reportsApi.get(report.id);
+      setSnackbarState({ open: true, message: t('reports.messages.download') });
+    } catch (error) {
+      console.error('Failed to download report', error);
+      setSnackbarState({ open: true, message: t('reports.messages.actionError') });
+    }
   };
 
-  const handleRetry = (reportId: number): void => {
-    setReports((prev) =>
-      prev.map((report) =>
-        report.id === reportId
-          ? { ...report, status: 'PENDING', createdAt: new Date().toISOString(), readyAt: undefined }
-          : report,
-      ),
-    );
-    setSnackbarState({ open: true, message: t('reports.messages.created') });
+  const handleRetry = async (report: Report): Promise<void> => {
+    setActionInFlight(true);
+    try {
+      await reportsApi.request({ type: report.type, from: report.from, to: report.to });
+      await loadReports();
+      setSnackbarState({ open: true, message: t('reports.messages.retry') });
+    } catch (error) {
+      console.error('Failed to retry report', error);
+      setSnackbarState({ open: true, message: t('reports.messages.actionError') });
+    } finally {
+      setActionInFlight(false);
+    }
   };
 
   const handleCloseSnackbar = (): void => setSnackbarState({ open: false, message: '' });
@@ -147,7 +178,7 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
   };
 
   const handleInputChange = (
-    field: keyof ReportRequestPayload,
+    field: keyof ReportRequest,
     value: string,
   ): void => {
     setFormValues((prev) => ({ ...prev, [field]: value }));
@@ -164,7 +195,7 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
         />
 
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mb={3}>
-          <Button variant="contained" onClick={handleRefresh}>
+          <Button variant="contained" onClick={handleRefresh} disabled={isLoading}>
             {t('reports.cta.refresh')}
           </Button>
         </Stack>
@@ -229,7 +260,7 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
               </Box>
             )}
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mt={3}>
-              <Button variant="contained" onClick={handleSubmit}>
+              <Button variant="contained" onClick={handleSubmit} disabled={actionInFlight}>
                 {t('reports.cta.generate')}
               </Button>
             </Stack>
@@ -241,7 +272,16 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
             <Typography variant="h6" gutterBottom>
               {t('reports.table.title')}
             </Typography>
-            {reports.length === 0 ? (
+            {errorMessage && (
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {errorMessage}
+              </Alert>
+            )}
+            {isLoading ? (
+              <Stack alignItems="center" py={3}>
+                <CircularProgress size={32} />
+              </Stack>
+            ) : reports.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 {t('reports.messages.empty')}
               </Typography>
@@ -286,7 +326,8 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
                                 variant="text"
                                 size="small"
                                 color="secondary"
-                                onClick={() => handleRetry(report.id)}
+                                onClick={() => handleRetry(report)}
+                                disabled={actionInFlight}
                               >
                                 {t('reports.actions.retry')}
                               </Button>

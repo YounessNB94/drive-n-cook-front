@@ -9,6 +9,10 @@
 - Inventaire des ecrans a couvrir (voir `doc/front-features.md`).
 - Creation landing page responsive avec MUI (`src/pages/LandingPage.tsx`) + theming personnalise (`src/theme.ts`), integree dans `src/App.tsx`.
 - Fonts Roboto chargees, styles globaux legers adaptes a la charte.
+- Profil franchisé (`GET/PATCH /franchisees/me`).
+- Consultation conditions (`GET /franchise-terms`).
+- Gestion candidatures (`/franchise-applications`).
+- Entrepots + stocks (`/warehouses`).
 
 # Roadmap / priorites restantes
 1. **Navigation & routing** : structurer les futures pages (profil, candidatures, supply-orders, menu, etc.).
