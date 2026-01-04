@@ -39,7 +39,8 @@
         },
         "companyName": { "label": "Company", "placeholder": "Food Truck SARL" },
         "address": { "label": "Business address", "placeholder": "12 rue des Lilas, 75000 Paris" },
-        "password": { "label": "Password", "placeholder": "At least 8 characters" }
+        "password": { "label": "Password", "placeholder": "At least 8 characters" },
+        "passwordConfirm": { "label": "Confirm password", "placeholder": "Repeat your password" }
       },
       "cta": {
         "submit": "Send my application",
@@ -50,7 +51,8 @@
         "required": "This field is required.",
         "email": "Enter a valid email address.",
         "passwordLength": "Use at least {{count}} characters.",
-        "maxLength": "Keep it under {{count}} characters."
+        "maxLength": "Keep it under {{count}} characters.",
+        "passwordMatch": "Passwords must match."
       }
     }
   },

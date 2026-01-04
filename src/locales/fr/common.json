@@ -40,7 +40,8 @@
         },
         "companyName": { "label": "Entreprise", "placeholder": "Food Truck SARL" },
         "address": { "label": "Adresse complète", "placeholder": "12 rue des Lilas, 75000 Paris" },
-        "password": { "label": "Mot de passe", "placeholder": "Au moins 8 caractères" }
+        "password": { "label": "Mot de passe", "placeholder": "Au moins 8 caractères" },
+        "passwordConfirm": { "label": "Confirme ton mot de passe", "placeholder": "Répète le mot de passe" }
       },
       "cta": {
         "submit": "Envoyer ma demande",
@@ -51,7 +52,8 @@
         "required": "Champ obligatoire.",
         "email": "Renseigne un email valide.",
         "passwordLength": "Utilise au moins {{count}} caractères.",
-        "maxLength": "Maximum {{count}} caractères."
+        "maxLength": "Maximum {{count}} caractères.",
+        "passwordMatch": "Les mots de passe doivent correspondre."
       }
     }
   },

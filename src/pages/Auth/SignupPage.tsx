@@ -10,7 +10,6 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -31,7 +30,8 @@ type SignupField =
   | 'phone'
   | 'companyName'
   | 'address'
-  | 'password';
+  | 'password'
+  | 'passwordConfirm';
 
 interface SignupFormValues {
   firstName: string;
@@ -41,6 +41,7 @@ interface SignupFormValues {
   companyName: string;
   address: string;
   password: string;
+  passwordConfirm: string;
 }
 
 type FormErrors = Partial<Record<SignupField, string>>;
@@ -53,6 +54,7 @@ const initialValues: SignupFormValues = {
   companyName: '',
   address: '',
   password: '',
+  passwordConfirm: '',
 };
 
 const SignupPage = (): React.ReactElement => {
@@ -73,7 +75,15 @@ const SignupPage = (): React.ReactElement => {
   const validate = (): boolean => {
     const nextErrors: FormErrors = {};
 
-    const requiredFields: SignupField[] = ['firstName', 'lastName', 'email', 'companyName', 'address', 'password'];
+    const requiredFields: SignupField[] = [
+      'firstName',
+      'lastName',
+      'email',
+      'companyName',
+      'address',
+      'password',
+      'passwordConfirm',
+    ];
     requiredFields.forEach((field) => {
       if (!values[field].trim()) {
         nextErrors[field] = t('auth.signup.validation.required');
@@ -110,6 +120,10 @@ const SignupPage = (): React.ReactElement => {
 
     if (values.password && values.password.length < MAX_LENGTH.passwordMin) {
       nextErrors.password = t('auth.signup.validation.passwordLength', { count: MAX_LENGTH.passwordMin });
+    }
+
+    if (values.passwordConfirm && values.passwordConfirm !== values.password) {
+      nextErrors.passwordConfirm = t('auth.signup.validation.passwordMatch');
     }
 
     setErrors(nextErrors);
@@ -151,6 +165,7 @@ const SignupPage = (): React.ReactElement => {
     { key: 'companyName', autoComplete: 'organization', xs: 12 },
     { key: 'address', autoComplete: 'street-address', xs: 12, multiline: true, rows: 3 },
     { key: 'password', type: 'password', autoComplete: 'new-password', xs: 12 },
+    { key: 'passwordConfirm', type: 'password', autoComplete: 'new-password', xs: 12 },
   ];
 
   return (
