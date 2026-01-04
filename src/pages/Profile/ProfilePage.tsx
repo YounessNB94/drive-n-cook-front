@@ -1,19 +1,5 @@
 import React from 'react';
-import {
-  Alert,
-  Avatar,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CircularProgress,
-  Container,
-  Grid,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
-import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
+import { Alert, Box, Button, Card, CardContent, CircularProgress, Container, Grid, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Franchisee, FranchiseePatch, ProfilePreferences } from '../../types/api';
 import PageHeader from '../../components/common/PageHeader';
@@ -33,8 +19,6 @@ interface ProfileFormState {
   phone: string;
   companyName: string;
   address: string;
-  avatarDataUrl: string;
-  accentColor: string;
 }
 
 const ProfilePage = ({ onBack, franchisee, preferences, isLoading, error, onSubmit }: ProfilePageProps): React.ReactElement => {
@@ -47,15 +31,12 @@ const ProfilePage = ({ onBack, franchisee, preferences, isLoading, error, onSubm
     phone: franchisee?.phone ?? '',
     companyName: franchisee?.companyName ?? '',
     address: franchisee?.address ?? '',
-    avatarDataUrl: preferences.avatarDataUrl ?? '',
-    accentColor: preferences.accentColor ?? '#2F5D50',
-  }), [franchisee, preferences]);
+  }), [franchisee]);
 
   const [formValues, setFormValues] = React.useState<ProfileFormState>(buildInitialState);
   const [saved, setSaved] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [submitError, setSubmitError] = React.useState<string | null>(null);
-  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   React.useEffect(() => {
     setFormValues(buildInitialState());
@@ -67,32 +48,6 @@ const ProfilePage = ({ onBack, franchisee, preferences, isLoading, error, onSubm
   ) => {
     setSaved(false);
     setFormValues((prev) => ({ ...prev, [field]: event.target.value }));
-  };
-
-  const handleAvatarUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) {
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const readerResult = reader.result;
-      const avatarBase64 = typeof readerResult === 'string' ? readerResult : '';
-      setFormValues((prev) => ({ ...prev, avatarDataUrl: avatarBase64 }));
-      setSaved(false);
-    };
-    reader.readAsDataURL(file);
-    event.target.value = '';
-  };
-
-  const handleAvatarButtonClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleAvatarRemove = () => {
-    setFormValues((prev) => ({ ...prev, avatarDataUrl: '' }));
-    setSaved(false);
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -113,13 +68,8 @@ const ProfilePage = ({ onBack, franchisee, preferences, isLoading, error, onSubm
       address: formValues.address.trim(),
     };
 
-    const updatedPreferences: ProfilePreferences = {
-      avatarDataUrl: formValues.avatarDataUrl || undefined,
-      accentColor: formValues.accentColor,
-    };
-
     try {
-      await onSubmit({ profilePatch, preferences: updatedPreferences });
+      await onSubmit({ profilePatch, preferences });
       setSaved(true);
     } catch (submitErr) {
       setSubmitError(submitErr instanceof Error ? submitErr.message : String(submitErr));
@@ -134,8 +84,6 @@ const ProfilePage = ({ onBack, franchisee, preferences, isLoading, error, onSubm
         timeStyle: 'short',
       }).format(new Date(franchisee.createdAt))
     : undefined;
-
-  const avatarColor = formValues.accentColor || '#2F5D50';
 
   if (isLoading && !franchisee) {
     return (
@@ -174,7 +122,6 @@ const ProfilePage = ({ onBack, franchisee, preferences, isLoading, error, onSubm
       <Container maxWidth="md">
         <PageHeader
           title={t('profile.title')}
-          subtitle={t('profile.subtitle')}
           caption={formattedCreationDate}
           backLabel={t('profile.cta.back')}
           onBack={onBack}
@@ -257,66 +204,6 @@ const ProfilePage = ({ onBack, franchisee, preferences, isLoading, error, onSubm
                       minRows={3}
                       fullWidth
                       disabled={isFormDisabled}
-                    />
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Grid>
-            <Grid item xs={12}>
-              <Card>
-                <CardContent>
-                  <Stack spacing={3}>
-                    <Typography variant="h6">{t('profile.sections.personalization')}</Typography>
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="center">
-                      <Avatar
-                        src={formValues.avatarDataUrl || undefined}
-                        alt={formValues.firstName}
-                        sx={{
-                          width: 88,
-                          height: 88,
-                          bgcolor: formValues.avatarDataUrl ? undefined : avatarColor,
-                          color: formValues.avatarDataUrl ? undefined : '#fff',
-                          fontSize: 28,
-                          fontWeight: 600,
-                        }}
-                      >
-                        {!formValues.avatarDataUrl && <AccountCircleOutlinedIcon fontSize="large" />}
-                      </Avatar>
-                    </Stack>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      style={{ display: 'none' }}
-                      onChange={handleAvatarUpload}
-                    />
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems="center">
-                      <Button
-                        variant="outlined"
-                        color="primary"
-                        onClick={handleAvatarButtonClick}
-                        disabled={isFormDisabled}
-                      >
-                        {t('profile.cta.uploadPhoto')}
-                      </Button>
-                      <Button
-                        variant="text"
-                        color="secondary"
-                        onClick={handleAvatarRemove}
-                        disabled={isFormDisabled || !formValues.avatarDataUrl}
-                      >
-                        {t('profile.cta.removePhoto')}
-                      </Button>
-                    </Stack>
-                    <TextField
-                      label={t('profile.fields.accentColor')}
-                      type="color"
-                      value={formValues.accentColor}
-                      onChange={handleChange('accentColor')}
-                      InputLabelProps={{ shrink: true }}
-                      helperText={t('profile.helper.color')}
-                      disabled={isFormDisabled}
-                      sx={{ width: { xs: '100%', sm: 220 } }}
                     />
                   </Stack>
                 </CardContent>

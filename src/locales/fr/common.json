@@ -21,6 +21,40 @@
     "dashboard": "Tableau de bord",
     "language": "Langue"
   },
+  "auth": {
+    "signup": {
+      "title": "Demander un accès franchise",
+      "subtitle": "Partage ces informations et nous finaliserons ton onboarding dès que l'authentification sera ouverte.",
+      "messages": {
+        "pendingApi": "Les endpoints d'authentification sont encore en construction. L'envoi du formulaire conserve les données uniquement en local pour l'instant.",
+        "success": "Merci ! Tes informations sont enregistrées localement (mock). Le siège te recontactera dès que le flux sécurisé sera prêt."
+      },
+      "fields": {
+        "firstName": { "label": "Prénom", "placeholder": "Sarah" },
+        "lastName": { "label": "Nom", "placeholder": "Martin" },
+        "email": { "label": "Email", "placeholder": "toi@exemple.com" },
+        "phone": {
+          "label": "Téléphone",
+          "placeholder": "+33 6 00 00 00 00",
+          "helper": "Facultatif. Sert uniquement à planifier un échange."
+        },
+        "companyName": { "label": "Entreprise", "placeholder": "Food Truck SARL" },
+        "address": { "label": "Adresse complète", "placeholder": "12 rue des Lilas, 75000 Paris" },
+        "password": { "label": "Mot de passe", "placeholder": "Au moins 8 caractères" }
+      },
+      "cta": {
+        "submit": "Envoyer ma demande",
+        "back": "Retour à l'accueil",
+        "haveAccount": "Déjà inscrit ? Retour à l'accueil"
+      },
+      "validation": {
+        "required": "Champ obligatoire.",
+        "email": "Renseigne un email valide.",
+        "passwordLength": "Utilise au moins {{count}} caractères.",
+        "maxLength": "Maximum {{count}} caractères."
+      }
+    }
+  },
   "landing": {
     "hero": {
       "title": "Driv’n Cook",
@@ -139,7 +173,7 @@
       "supply": {
         "title": "Approvisionnement",
         "value": "Retrait le {{date}}",
-        "status": "Warehouse {{warehouse}}",
+        "status": "Entrepôt {{warehouse}}",
         "cta": "Gérer les commandes"
       },
       "sales": {
@@ -167,7 +201,6 @@
       "truck": "Camion & incidents",
       "loyaltyCards": "Cartes de fidélité",
       "sales": "Historique des ventes",
-      "revenues": "Revenus agrégés",
       "reports": "Rapports analytiques"
     },
     "cta": {
@@ -175,7 +208,6 @@
       "manageSupply": "Gérer les commandes",
       "editMenu": "Éditer le menu",
       "seeSales": "Analyser les ventes",
-      "seeRevenues": "Consulter les revenus",
       "seeReports": "Ouvrir les rapports"
     },
     "statuses": {
@@ -196,7 +228,7 @@
     "title": "Historique des ventes",
     "subtitle": "Analyse les quantités et le chiffre par plat via GET /sales.",
     "cta": {
-      "back": "Retour",
+      "back": "Retour au tableau de bord",
       "refresh": "Rafraîchir",
       "export": "Exporter CSV",
       "apply": "Filtrer",
@@ -239,7 +271,7 @@
       "title": "Commandes clients",
       "subtitle": "Exploite GET /customer-orders, POST /customer-orders, PATCH /customer-orders/{orderId} et POST /customer-orders/{orderId}/items directement via l’API.",
       "cta": {
-        "back": "Retour",
+        "back": "Retour au tableau de bord",
         "refresh": "Rafraîchir",
         "create": "Créer la commande",
         "newOrder": "Nouvelle commande",
@@ -366,56 +398,18 @@
         }
       }
     },
-  "revenues": {
-    "title": "Revenus agrégés",
-    "subtitle": "Choisis une période et une granularité (GET /revenues) pour afficher chaque RevenuePoint.",
-    "cta": {
-      "back": "Retour",
-      "refresh": "Rafraîchir",
-      "apply": "Filtrer",
-      "reset": "Réinitialiser"
-    },
-    "filters": {
-      "from": "Du",
-      "to": "Au",
-      "granularity": "Granularité",
-      "options": {
-        "day": "Par jour",
-        "week": "Par semaine",
-        "month": "Par mois"
-      }
-    },
-    "validation": {
-      "range": "La date de fin doit être postérieure à la date de début.",
-      "missing": "Merci de renseigner une date de début avant d’appliquer."
-    },
-    "totals": {
-      "title": "Total courant",
-      "amount": "{{amount}} € TTC",
-      "points": "{{count}} périodes"
-    },
-    "table": {
-      "period": "Période",
-      "amount": "Montant",
-      "granularity": "Granularité"
-    },
-    "messages": {
-      "empty": "Aucun revenu pour ce filtre.",
-      "refresh": "Revenus rafraîchis (mock)."
-    }
-  },
   "loyaltyCards": {
     "title": "Cartes de fidélité",
     "subtitle": "Consulte et crée les cartes via GET /loyalty-cards, POST /loyalty-cards, GET /loyalty-cards/{cardId} et GET /loyalty-cards?code=XYZ directement via l’API (voir doc/endpoints.md).",
     "cta": {
-      "back": "Retour",
+      "back": "Retour au tableau de bord",
       "refresh": "Rafraîchir",
       "create": "Nouvelle carte",
       "select": "Consulter cette carte",
       "clear": "Fermer le détail"
     },
     "creation": {
-      "description": "Clique sur \"Nouvelle carte\" : l’API génère automatiquement la référence client et le code, avec un solde initial à 0 point."
+      "description": "Crée une carte en un clic : on génère la référence client et le code, avec un solde initial à 0 point."
     },
     "details": {
       "title": "Détail de la carte",
@@ -450,7 +444,7 @@
     "title": "Camion, incidents & maintenance",
     "subtitle": "Consulte GET /trucks/me, GET /trucks/{truckId}/incidents, GET /trucks/{truckId}/maintenance-records et crée des incidents via POST /trucks/{truckId}/incidents.",
     "cta": {
-      "back": "Retour",
+      "back": "Retour au tableau de bord",
       "refresh": "Rafraîchir",
       "createIncident": "Déclarer un incident"
     },
@@ -549,7 +543,7 @@
     "title": "Rapports analytiques",
     "subtitle": "Déclenche POST /reports (ReportRequest) puis suis les statuts via GET /reports/{reportId}.",
     "cta": {
-      "back": "Retour",
+      "back": "Retour au tableau de bord",
       "refresh": "Rafraîchir",
       "generate": "Demander un rapport"
     },
@@ -563,6 +557,7 @@
       "validation": {
         "typeRequired": "Choisir un type avant de lancer.",
         "fromRequired": "La date de début est obligatoire.",
+        "toRequired": "La date de fin est obligatoire.",
         "range": "La date de fin doit être postérieure à la date de début."
       }
     },

@@ -13,8 +13,8 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { appointmentsApi, franchiseApplicationsApi, salesApi, supplyOrdersApi } from '../../services/api';
-import { Appointment, FranchiseApplication, Franchisee, Sale, SupplyOrder } from '../../types/api';
+import { appointmentsApi, franchiseApplicationsApi, salesApi, supplyOrdersApi, warehousesApi } from '../../services/api';
+import { Appointment, FranchiseApplication, Franchisee, Sale, SupplyOrder, Warehouse } from '../../types/api';
 
 interface DashboardPageProps {
   onNavigateToProfile: () => void;
@@ -24,7 +24,6 @@ interface DashboardPageProps {
   onNavigateToSupplyOrders: () => void;
   onNavigateToAppointments: () => void;
   onNavigateToSales: () => void;
-  onNavigateToRevenues: () => void;
   onNavigateToReports: () => void;
   onNavigateToMenu: () => void;
   onNavigateToCustomerOrders: () => void;
@@ -41,7 +40,6 @@ const DashboardPage = ({
   onNavigateToSupplyOrders,
   onNavigateToAppointments,
   onNavigateToSales,
-  onNavigateToRevenues,
   onNavigateToReports,
   onNavigateToMenu,
   onNavigateToCustomerOrders,
@@ -56,6 +54,7 @@ const DashboardPage = ({
   const [supplyOrders, setSupplyOrders] = React.useState<SupplyOrder[]>([]);
   const [appointments, setAppointments] = React.useState<Appointment[]>([]);
   const [sales, setSales] = React.useState<Sale[]>([]);
+  const [warehouses, setWarehouses] = React.useState<Warehouse[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -63,16 +62,18 @@ const DashboardPage = ({
     setIsLoading(true);
     setError(null);
     try {
-      const [fetchedApplications, fetchedOrders, fetchedAppointments, fetchedSales] = await Promise.all([
+      const [fetchedApplications, fetchedOrders, fetchedAppointments, fetchedSales, fetchedWarehouses] = await Promise.all([
         franchiseApplicationsApi.list(),
         supplyOrdersApi.list(),
         appointmentsApi.list(),
         salesApi.list({}),
+        warehousesApi.list().catch(() => []),
       ]);
       setApplications(fetchedApplications);
       setSupplyOrders(fetchedOrders);
       setAppointments(fetchedAppointments);
       setSales(fetchedSales);
+      setWarehouses(fetchedWarehouses);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : String(loadError));
     } finally {
@@ -140,11 +141,19 @@ const DashboardPage = ({
     return `#${order.id}`;
   };
 
+  const warehouseNameById = React.useMemo(() => {
+    const map = new Map<number, string>();
+    warehouses.forEach((warehouse) => {
+      map.set(warehouse.id, warehouse.name);
+    });
+    return map;
+  }, [warehouses]);
+
   const formatWarehouseLabel = (warehouseId?: number): string => {
     if (!warehouseId) {
       return '—';
     }
-    return `#${warehouseId}`;
+    return warehouseNameById.get(warehouseId) ?? `#${warehouseId}`;
   };
 
   const summaryCards: Array<{
@@ -235,7 +244,6 @@ const DashboardPage = ({
     { key: 'truck', label: t('dashboard.quickLinks.truck'), onClick: onNavigateToTruck },
     { key: 'loyaltyCards', label: t('dashboard.quickLinks.loyaltyCards'), onClick: onNavigateToLoyaltyCards },
     { key: 'sales', label: t('dashboard.quickLinks.sales'), onClick: onNavigateToSales },
-    { key: 'revenues', label: t('dashboard.quickLinks.revenues'), onClick: onNavigateToRevenues },
     { key: 'reports', label: t('dashboard.quickLinks.reports'), onClick: onNavigateToReports },
   ];
 
@@ -247,14 +255,6 @@ const DashboardPage = ({
           <Typography variant="body1" color="text.secondary">
             {t('dashboard.welcome.subtitle')}
           </Typography>
-          <Typography variant="subtitle2" color="text.secondary">
-            {franchisee?.companyName ?? '—'}
-          </Typography>
-          <Stack direction="row" spacing={2} mt={1}>
-            <Button variant="outlined" onClick={loadDashboardData} disabled={isLoading}>
-              {t('dashboard.cta.refresh')}
-            </Button>
-          </Stack>
           {error && <Alert severity="error">{error}</Alert>}
         </Stack>
 
@@ -300,52 +300,59 @@ const DashboardPage = ({
           ))}
         </Grid>
 
-        <Grid container spacing={3}>
-          <Grid item xs={12} md={8}>
-            <Card sx={{ height: '100%' }}>
-              <CardContent>
-                <Stack spacing={2}>
-                  <Typography variant="h6">{t('dashboard.upcoming.title')}</Typography>
-                  <Divider />
-                  {upcomingItems.length === 0 && (
-                    <Typography variant="body2" color="text.secondary">
-                      {t('dashboard.upcoming.empty')}
-                    </Typography>
-                  )}
-                  {upcomingItems.map((item) => (
-                    <Box key={item.key}>
-                      <Typography variant="subtitle1">{item.title}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {item.description}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <Card>
-              <CardContent>
-                <Stack spacing={2}>
-                  <Typography variant="h6">{t('dashboard.quickLinks.title')}</Typography>
-                  {quickLinks.map((link) => (
-                    <Button
-                      key={link.key}
-                      variant="outlined"
-                      color="primary"
-                      fullWidth
-                      onClick={link.onClick}
-                      disabled={!link.onClick}
-                    >
-                      {link.label}
-                    </Button>
-                  ))}
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+        <Card sx={{ mb: 4 }}>
+          <CardContent sx={{ px: { xs: 2, md: 3 }, py: { xs: 3, md: 4 } }}>
+            <Stack spacing={2}>
+              <Typography variant="h6">{t('dashboard.quickLinks.title')}</Typography>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gap: 2,
+                  gridTemplateColumns: {
+                    xs: '1fr',
+                    sm: 'repeat(2, minmax(0, 1fr))',
+                    md: 'repeat(3, minmax(0, 1fr))',
+                  },
+                }}
+              >
+                {quickLinks.map((link) => (
+                  <Button
+                    key={link.key}
+                    variant="outlined"
+                    color="primary"
+                    fullWidth
+                    onClick={link.onClick}
+                    disabled={!link.onClick}
+                  >
+                    {link.label}
+                  </Button>
+                ))}
+              </Box>
+            </Stack>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent>
+            <Stack spacing={2}>
+              <Typography variant="h6">{t('dashboard.upcoming.title')}</Typography>
+              <Divider />
+              {upcomingItems.length === 0 && (
+                <Typography variant="body2" color="text.secondary">
+                  {t('dashboard.upcoming.empty')}
+                </Typography>
+              )}
+              {upcomingItems.map((item) => (
+                <Box key={item.key}>
+                  <Typography variant="subtitle1">{item.title}</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {item.description}
+                  </Typography>
+                </Box>
+              ))}
+            </Stack>
+          </CardContent>
+        </Card>
       </Container>
     </Box>
   );

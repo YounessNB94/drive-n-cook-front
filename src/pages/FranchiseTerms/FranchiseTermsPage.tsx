@@ -37,7 +37,6 @@ const FranchiseTermsPage = ({ onBack }: FranchiseTermsPageProps): React.ReactEle
       <Container maxWidth="md">
         <PageHeader
           title={t('franchiseTerms.title')}
-          subtitle={t('franchiseTerms.subtitle')}
           caption={terms ? `${t('franchiseTerms.fields.version')}: ${terms.version}` : undefined}
           backLabel={t('franchiseTerms.cta.dashboard')}
           onBack={onBack}

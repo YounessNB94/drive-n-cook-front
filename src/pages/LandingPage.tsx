@@ -9,6 +9,7 @@ import {
   Star,
 } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 type HighlightIcon = 'experience' | 'network' | 'supply';
 type PurposeIcon = 'menu' | 'insights' | 'forest';
@@ -86,6 +87,7 @@ const purposeIcons: Record<PurposeIcon, React.ReactNode> = {
 
 const LandingPage = (): React.ReactElement => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const hero = t('landing.hero', { returnObjects: true }) as HeroContent;
   const presentation = t('landing.presentation', { returnObjects: true }) as PresentationContent;
   const purpose = t('landing.purpose', { returnObjects: true }) as PurposeContent;
@@ -318,7 +320,13 @@ const LandingPage = (): React.ReactElement => {
             <Typography variant="body1" color="text.secondary">
               {closing.description}
             </Typography>
-            <Button variant="contained" color="secondary" size="large" sx={{ minWidth: 240 }}>
+            <Button
+              variant="contained"
+              color="secondary"
+              size="large"
+              sx={{ minWidth: 240 }}
+              onClick={() => navigate('/signup')}
+            >
               {closing.cta}
             </Button>
             <Typography variant="caption" color="text.secondary">

@@ -256,7 +256,6 @@ const CustomerOrdersPage = ({ onBack, onStartCreateOrder }: CustomerOrdersPagePr
       <Container maxWidth="lg">
         <PageHeader
           title={t('customerOrders.title')}
-          subtitle={t('customerOrders.subtitle')}
           backLabel={t('customerOrders.cta.back')}
           onBack={onBack}
           actions={

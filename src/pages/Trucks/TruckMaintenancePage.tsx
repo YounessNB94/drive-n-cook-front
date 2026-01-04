@@ -175,7 +175,6 @@ const TruckMaintenancePage = ({ onBack, onOpenIncidentDetail }: TruckMaintenance
       <Container maxWidth="lg">
         <PageHeader
           title={t('truck.title')}
-          subtitle={t('truck.subtitle')}
           backLabel={t('truck.cta.back')}
           onBack={onBack}
           actions={

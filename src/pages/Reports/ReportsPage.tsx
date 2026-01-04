@@ -1,33 +1,8 @@
 import React from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  CircularProgress,
-  Container,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  SelectChangeEvent,
-  Snackbar,
-  Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, Container, FormControl, Grid, InputLabel, MenuItem, Select, SelectChangeEvent, Snackbar, Stack, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '../../components/common/PageHeader';
-import { Report, ReportRequest, ReportStatus, ReportType } from '../../types/api';
+import { ReportRequest, ReportType } from '../../types/api';
 import { reportsApi } from '../../services/api';
 
 interface ReportsPageProps {
@@ -37,6 +12,7 @@ interface ReportsPageProps {
 interface FormErrors {
   type?: string;
   from?: string;
+  to?: string;
   range?: string;
 }
 
@@ -52,34 +28,12 @@ const defaultForm: ReportRequest = {
 };
 
 const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language?.startsWith('en') ? 'en-US' : 'fr-FR';
+  const { t } = useTranslation();
 
-  const [reports, setReports] = React.useState<Report[]>([]);
-  const [isLoading, setIsLoading] = React.useState(false);
   const [actionInFlight, setActionInFlight] = React.useState(false);
-  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
   const [formValues, setFormValues] = React.useState<ReportRequest>(defaultForm);
   const [formErrors, setFormErrors] = React.useState<FormErrors>({});
   const [snackbarState, setSnackbarState] = React.useState<SnackbarState>({ open: false, message: '' });
-
-  const loadReports = React.useCallback(async () => {
-    setIsLoading(true);
-    setErrorMessage(null);
-    try {
-      const data = await reportsApi.list();
-      setReports(data);
-    } catch (error) {
-      console.error('Failed to load reports', error);
-      setErrorMessage(t('reports.messages.fetchError'));
-    } finally {
-      setIsLoading(false);
-    }
-  }, [t]);
-
-  React.useEffect(() => {
-    loadReports();
-  }, [loadReports]);
 
   const validateForm = (): boolean => {
     const errors: FormErrors = {};
@@ -88,6 +42,9 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
     }
     if (!formValues.from) {
       errors.from = t('reports.form.validation.fromRequired');
+    }
+    if (!formValues.to) {
+      errors.to = t('reports.form.validation.toRequired');
     }
     if (formValues.from && formValues.to) {
       const fromDate = new Date(formValues.from);
@@ -106,14 +63,17 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
     }
     setActionInFlight(true);
     try {
-      const payload: ReportRequest = {
-        ...formValues,
-        to: formValues.to || formValues.from,
-      };
-      const created = await reportsApi.request(payload);
-      setReports((prev) => [created, ...prev]);
+      const { blob, fileName } = await reportsApi.requestMyReport(formValues);
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = fileName ?? `report-${formValues.type}-${formValues.from}-${formValues.to}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
       setFormValues(defaultForm);
-      setSnackbarState({ open: true, message: t('reports.messages.created') });
+      setSnackbarState({ open: true, message: t('reports.messages.download') });
     } catch (error) {
       console.error('Failed to request report', error);
       setSnackbarState({ open: true, message: t('reports.messages.actionError') });
@@ -122,65 +82,9 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
     }
   };
 
-  const handleRefresh = async (): Promise<void> => {
-    await loadReports();
-    setSnackbarState({ open: true, message: t('reports.messages.refresh') });
-  };
-
-  const handleDownload = async (report: Report): Promise<void> => {
-    if (report.status !== 'READY') {
-      return;
-    }
-    try {
-      await reportsApi.get(report.id);
-      setSnackbarState({ open: true, message: t('reports.messages.download') });
-    } catch (error) {
-      console.error('Failed to download report', error);
-      setSnackbarState({ open: true, message: t('reports.messages.actionError') });
-    }
-  };
-
-  const handleRetry = async (report: Report): Promise<void> => {
-    setActionInFlight(true);
-    try {
-      await reportsApi.request({ type: report.type, from: report.from, to: report.to });
-      await loadReports();
-      setSnackbarState({ open: true, message: t('reports.messages.retry') });
-    } catch (error) {
-      console.error('Failed to retry report', error);
-      setSnackbarState({ open: true, message: t('reports.messages.actionError') });
-    } finally {
-      setActionInFlight(false);
-    }
-  };
-
   const handleCloseSnackbar = (): void => setSnackbarState({ open: false, message: '' });
 
-  const formatPeriod = (report: Report): string => {
-    const from = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(report.from));
-    const to = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(report.to));
-    if (from === to) {
-      return from;
-    }
-    return `${from} → ${to}`;
-  };
-
-  const renderStatusChip = (status: ReportStatus): React.ReactElement => {
-    let color: 'default' | 'success' | 'warning' | 'error' = 'default';
-    if (status === 'READY') {
-      color = 'success';
-    } else if (status === 'PENDING') {
-      color = 'warning';
-    } else if (status === 'FAILED') {
-      color = 'error';
-    }
-    return <Chip label={t(`reports.statuses.${status}`)} color={color} size="small" />;
-  };
-
-  const handleInputChange = (
-    field: keyof ReportRequest,
-    value: string,
-  ): void => {
+  const handleInputChange = (field: keyof ReportRequest, value: string): void => {
     setFormValues((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -189,16 +93,9 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
       <Container maxWidth="lg">
         <PageHeader
           title={t('reports.title')}
-          subtitle={t('reports.subtitle')}
           backLabel={t('reports.cta.back')}
           onBack={onBack}
         />
-
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} mb={3}>
-          <Button variant="contained" onClick={handleRefresh} disabled={isLoading}>
-            {t('reports.cta.refresh')}
-          </Button>
-        </Stack>
 
         <Card sx={{ mb: 3 }}>
           <CardContent>
@@ -252,6 +149,11 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
                   InputLabelProps={{ shrink: true }}
                   fullWidth
                 />
+                {formErrors.to && (
+                  <Typography variant="caption" color="error">
+                    {formErrors.to}
+                  </Typography>
+                )}
               </Grid>
             </Grid>
             {formErrors.range && (
@@ -264,82 +166,6 @@ const ReportsPage = ({ onBack }: ReportsPageProps): React.ReactElement => {
                 {t('reports.cta.generate')}
               </Button>
             </Stack>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              {t('reports.table.title')}
-            </Typography>
-            {errorMessage && (
-              <Alert severity="error" sx={{ mb: 2 }}>
-                {errorMessage}
-              </Alert>
-            )}
-            {isLoading ? (
-              <Stack alignItems="center" py={3}>
-                <CircularProgress size={32} />
-              </Stack>
-            ) : reports.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
-                {t('reports.messages.empty')}
-              </Typography>
-            ) : (
-              <TableContainer>
-                <Table size="small">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell>{t('reports.table.headers.id')}</TableCell>
-                      <TableCell>{t('reports.table.headers.type')}</TableCell>
-                      <TableCell>{t('reports.table.headers.period')}</TableCell>
-                      <TableCell>{t('reports.table.headers.status')}</TableCell>
-                      <TableCell>{t('reports.table.headers.createdAt')}</TableCell>
-                      <TableCell>{t('reports.table.headers.actions')}</TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {reports.map((report) => (
-                      <TableRow key={report.id} hover>
-                        <TableCell>#{report.id}</TableCell>
-                        <TableCell>{t(`reports.types.${report.type}`)}</TableCell>
-                        <TableCell>{formatPeriod(report)}</TableCell>
-                        <TableCell>{renderStatusChip(report.status)}</TableCell>
-                        <TableCell>
-                          {new Intl.DateTimeFormat(locale, {
-                            dateStyle: 'medium',
-                            timeStyle: 'short',
-                          }).format(new Date(report.createdAt))}
-                        </TableCell>
-                        <TableCell>
-                          <Stack direction="row" spacing={1}>
-                            <Button
-                              variant="outlined"
-                              size="small"
-                              onClick={() => handleDownload(report)}
-                              disabled={report.status !== 'READY'}
-                            >
-                              {t('reports.actions.download')}
-                            </Button>
-                            {report.status === 'FAILED' && (
-                              <Button
-                                variant="text"
-                                size="small"
-                                color="secondary"
-                                onClick={() => handleRetry(report)}
-                                disabled={actionInFlight}
-                              >
-                                {t('reports.actions.retry')}
-                              </Button>
-                            )}
-                          </Stack>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            )}
           </CardContent>
         </Card>
       </Container>

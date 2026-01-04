@@ -20,6 +20,7 @@
     "i18next": "^23.10.1",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
+    "react-router-dom": "^6.27.0",
     "react-i18next": "^13.5.0",
     "react-scripts": "5.0.1",
     "styled-components": "^6.1.19",

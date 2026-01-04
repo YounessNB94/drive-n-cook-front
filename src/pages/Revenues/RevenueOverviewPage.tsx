@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Container,
   FormControl,
   Grid,
@@ -24,7 +25,8 @@ import {
   Typography,
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { RevenuePoint, mockRevenues } from '../../mocks/dashboardData';
+import { revenuesApi } from '../../services/api';
+import { RevenuePoint } from '../../types/api';
 import PageHeader from '../../components/common/PageHeader';
 
 type GranularityOption = 'day' | 'week' | 'month';
@@ -62,6 +64,10 @@ const RevenueOverviewPage = ({ onBack }: RevenueOverviewPageProps): React.ReactE
   const [draftFilters, setDraftFilters] = React.useState<RevenueFilters>(defaultFilters);
   const [appliedFilters, setAppliedFilters] = React.useState<RevenueFilters>(defaultFilters);
   const [filterErrors, setFilterErrors] = React.useState<FilterErrors>({});
+  const [revenues, setRevenues] = React.useState<RevenuePoint[]>([]);
+  const [loading, setLoading] = React.useState<boolean>(false);
+  const [fetchError, setFetchError] = React.useState<string | null>(null);
+  const [reloadFlag, setReloadFlag] = React.useState(0);
   const [snackbarState, setSnackbarState] = React.useState<SnackbarState>({ open: false, message: '' });
 
   const validateFilters = (): boolean => {
@@ -95,6 +101,7 @@ const RevenueOverviewPage = ({ onBack }: RevenueOverviewPageProps): React.ReactE
   };
 
   const handleRefresh = (): void => {
+    setReloadFlag((prev) => prev + 1);
     setSnackbarState({ open: true, message: t('revenues.messages.refresh') });
   };
 
@@ -113,26 +120,8 @@ const RevenueOverviewPage = ({ onBack }: RevenueOverviewPageProps): React.ReactE
     return `${start} → ${end}`;
   };
 
-  const filteredRevenues = React.useMemo(() => {
-    const fromDate = appliedFilters.from ? new Date(appliedFilters.from) : undefined;
-    const toDate = appliedFilters.to ? new Date(`${appliedFilters.to}T23:59:59`) : undefined;
-    return mockRevenues.filter((point) => {
-      const periodStart = new Date(point.periodStart);
-      if (fromDate && periodStart < fromDate) {
-        return false;
-      }
-      if (toDate && periodStart > toDate) {
-        return false;
-      }
-      if (point.granularity && point.granularity !== appliedFilters.granularity) {
-        return false;
-      }
-      return true;
-    });
-  }, [appliedFilters]);
-
   const totals = React.useMemo(() => {
-    return filteredRevenues.reduce(
+    return revenues.reduce(
       (acc, point) => {
         return {
           amount: acc.amount + point.amount,
@@ -141,14 +130,49 @@ const RevenueOverviewPage = ({ onBack }: RevenueOverviewPageProps): React.ReactE
       },
       { amount: 0, count: 0 },
     );
-  }, [filteredRevenues]);
+  }, [revenues]);
+
+  React.useEffect(() => {
+    let active = true;
+
+    const fetchRevenues = async (): Promise<void> => {
+      setLoading(true);
+      setFetchError(null);
+      try {
+        const params = {
+          from: appliedFilters.from || undefined,
+          to: appliedFilters.to || undefined,
+          granularity: appliedFilters.granularity,
+        };
+        const data = await revenuesApi.list(params);
+        if (!active) {
+          return;
+        }
+        setRevenues(data);
+      } catch (error) {
+        if (!active) {
+          return;
+        }
+        setFetchError(t('revenues.messages.error'));
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchRevenues();
+
+    return () => {
+      active = false;
+    };
+  }, [appliedFilters, reloadFlag, t]);
 
   return (
     <Box sx={{ bgcolor: 'background.default', py: { xs: 6, md: 8 } }}>
       <Container maxWidth="lg">
         <PageHeader
           title={t('revenues.title')}
-          subtitle={t('revenues.subtitle')}
           backLabel={t('revenues.cta.back')}
           onBack={onBack}
         />
@@ -219,6 +243,12 @@ const RevenueOverviewPage = ({ onBack }: RevenueOverviewPageProps): React.ReactE
           </CardContent>
         </Card>
 
+        {fetchError && (
+          <Box mb={3}>
+            <Alert severity="error">{fetchError}</Alert>
+          </Box>
+        )}
+
         <Grid container spacing={3} mb={3}>
           <Grid item xs={12} md={4}>
             <Card>
@@ -239,7 +269,11 @@ const RevenueOverviewPage = ({ onBack }: RevenueOverviewPageProps): React.ReactE
 
         <Card>
           <CardContent>
-            {filteredRevenues.length === 0 ? (
+            {loading ? (
+              <Box display="flex" justifyContent="center" py={4}>
+                <CircularProgress aria-label={t('revenues.messages.loading') as string} />
+              </Box>
+            ) : revenues.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 {t('revenues.messages.empty')}
               </Typography>
@@ -254,11 +288,11 @@ const RevenueOverviewPage = ({ onBack }: RevenueOverviewPageProps): React.ReactE
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {filteredRevenues.map((point, index) => (
+                    {revenues.map((point, index) => (
                       <TableRow key={`${point.periodStart}-${index}`} hover>
                         <TableCell>{formatPeriod(point)}</TableCell>
                         <TableCell>{formatCurrency(point.amount)}</TableCell>
-                        <TableCell>{t(`revenues.filters.options.${point.granularity ?? appliedFilters.granularity}`)}</TableCell>
+                        <TableCell>{t(`revenues.filters.options.${appliedFilters.granularity}`)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

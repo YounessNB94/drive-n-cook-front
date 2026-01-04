@@ -19,6 +19,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
+import { useLocation, useNavigate } from 'react-router-dom';
 import logo from '../../assets/images/LogoDNC.svg';
 
 const navLinks: Array<{ key: string; href: string }> = [
@@ -36,6 +37,7 @@ interface HeaderProps {
   onNavigateHome?: () => void;
   userLabel?: string;
   onNavigateProfile?: () => void;
+  onNavigateSignup?: () => void;
   userAvatarUrl?: string;
   userAccentColor?: string;
 }
@@ -47,11 +49,14 @@ const Header = ({
   onNavigateHome,
   userLabel,
   onNavigateProfile,
+  onNavigateSignup,
   userAvatarUrl,
   userAccentColor,
 }: HeaderProps): React.ReactElement => {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const navigate = useNavigate();
+  const location = useLocation();
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const currentLang = i18n.language?.startsWith('en') ? 'en' : 'fr';
@@ -66,10 +71,38 @@ const Header = ({
     setMobileOpen((prev) => !prev);
   };
 
-  const renderNavButtons = () => (
+  const scrollToHash = (targetHash: string): void => {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const elementId = targetHash.startsWith('#') ? targetHash.substring(1) : targetHash;
+    const element = document.getElementById(elementId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const navigateToLandingAnchor = (hash: string, afterAction?: () => void): void => {
+    const targetHash = hash.startsWith('#') ? hash : `#${hash}`;
+    navigate({ pathname: '/', hash: targetHash });
+
+    if (location.pathname === '/') {
+      scrollToHash(targetHash);
+    } else if (typeof window !== 'undefined') {
+      window.setTimeout(() => {
+        scrollToHash(targetHash);
+      }, 250);
+    }
+
+    if (afterAction) {
+      afterAction();
+    }
+  };
+
+  const renderNavButtons = (afterAction?: () => void) => (
     <Stack direction="row" spacing={1.5} alignItems="center" component="nav">
       {navLinks.map(({ key, href }) => (
-        <Button key={key} href={href} sx={{ color: 'text.primary', fontWeight: 500 }}>
+        <Button key={key} sx={{ color: 'text.primary', fontWeight: 500 }} onClick={() => navigateToLandingAnchor(href, afterAction)}>
           {t(key)}
         </Button>
       ))}
@@ -85,6 +118,12 @@ const Header = ({
   const handleNavigateProfile = (): void => {
     if (onNavigateProfile) {
       onNavigateProfile();
+    }
+  };
+
+  const handleNavigateSignup = (): void => {
+    if (onNavigateSignup) {
+      onNavigateSignup();
     }
   };
 
@@ -137,23 +176,50 @@ const Header = ({
     </Button>
   );
 
-  const authButtons = isAuthenticated ? (
-    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
-      {profileBadge}
-      <Button variant="contained" color="secondary" onClick={onLogout}>
-        {t('navigation.logout')}
-      </Button>
-    </Stack>
-  ) : (
-    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
-      <Button variant="text" color="primary" onClick={onLogin}>
-        {t('navigation.login')}
-      </Button>
-      <Button variant="contained" color="secondary" onClick={onLogin}>
-        {t('navigation.signup')}
-      </Button>
-    </Stack>
-  );
+  const renderAuthButtons = (afterAction?: () => void) => {
+    if (isAuthenticated) {
+      return (
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
+          {profileBadge}
+          <Button
+            variant="contained"
+            color="secondary"
+            onClick={() => {
+              onLogout();
+              afterAction?.();
+            }}
+          >
+            {t('navigation.logout')}
+          </Button>
+        </Stack>
+      );
+    }
+
+    return (
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} alignItems="center">
+        <Button
+          variant="text"
+          color="primary"
+          onClick={() => {
+            onLogin();
+            afterAction?.();
+          }}
+        >
+          {t('navigation.login')}
+        </Button>
+        <Button
+          variant="contained"
+          color="secondary"
+          onClick={() => {
+            handleNavigateSignup();
+            afterAction?.();
+          }}
+        >
+          {t('navigation.signup')}
+        </Button>
+      </Stack>
+    );
+  };
 
   return (
     <>
@@ -193,7 +259,7 @@ const Header = ({
                   {t('navigation.dashboard')}
                 </Button>
               )}
-              {authButtons}
+              {renderAuthButtons()}
             </Stack>
           ) : (
             <IconButton color="primary" onClick={handleDrawerToggle} aria-label="open menu">
@@ -214,7 +280,11 @@ const Header = ({
           <Stack spacing={1.5} mb={3}>
             {!isAuthenticated &&
               navLinks.map(({ key, href }) => (
-                <Button key={key} href={href} onClick={handleDrawerToggle} sx={{ justifyContent: 'flex-start' }}>
+                <Button
+                  key={key}
+                  onClick={() => navigateToLandingAnchor(href, handleDrawerToggle)}
+                  sx={{ justifyContent: 'flex-start' }}
+                >
                   {t(key)}
                 </Button>
               ))}
@@ -236,7 +306,7 @@ const Header = ({
           <Divider sx={{ mb: 2 }} />
           {languageSwitch}
           <Divider sx={{ my: 2 }} />
-          {authButtons}
+          {renderAuthButtons(handleDrawerToggle)}
         </Box>
       </Drawer>
     </>

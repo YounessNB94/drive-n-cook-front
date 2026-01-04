@@ -168,7 +168,6 @@ const LoyaltyCardsPage = ({ onBack }: LoyaltyCardsPageProps): React.ReactElement
       <Container maxWidth="lg">
         <PageHeader
           title={t('loyaltyCards.title')}
-          subtitle={t('loyaltyCards.subtitle')}
           backLabel={t('loyaltyCards.cta.back')}
           onBack={onBack}
           actions={

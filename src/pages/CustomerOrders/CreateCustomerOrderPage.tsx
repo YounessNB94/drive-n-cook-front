@@ -195,7 +195,6 @@ const CreateCustomerOrderPage = ({ orderId, onBack, onFinished }: CreateCustomer
         <Container maxWidth="md">
           <PageHeader
             title={t('customerOrders.createPage.title')}
-            subtitle={t('customerOrders.createPage.subtitle')}
             backLabel={t('customerOrders.createPage.cta.back')}
             onBack={onBack}
           />
@@ -210,7 +209,6 @@ const CreateCustomerOrderPage = ({ orderId, onBack, onFinished }: CreateCustomer
       <Container maxWidth="lg">
         <PageHeader
           title={t('customerOrders.createPage.title')}
-          subtitle={t('customerOrders.createPage.subtitle')}
           backLabel={t('customerOrders.createPage.cta.back')}
           onBack={onBack}
           actions={

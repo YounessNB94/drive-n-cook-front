@@ -3,14 +3,13 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 
 interface PageHeaderProps {
   title: string;
-  subtitle?: string;
   caption?: string;
   backLabel: string;
   onBack: () => void;
   actions?: React.ReactNode;
 }
 
-const PageHeader = ({ title, subtitle, caption, backLabel, onBack, actions }: PageHeaderProps): React.ReactElement => {
+const PageHeader = ({ title, caption, backLabel, onBack, actions }: PageHeaderProps): React.ReactElement => {
   const renderedActions = React.Children.toArray(actions);
 
   return (
@@ -23,11 +22,6 @@ const PageHeader = ({ title, subtitle, caption, backLabel, onBack, actions }: Pa
       >
         <Stack spacing={1} flex={1} minWidth={0}>
           <Typography variant="h4">{title}</Typography>
-          {subtitle && (
-            <Typography variant="body1" color="text.secondary">
-              {subtitle}
-            </Typography>
-          )}
         </Stack>
         <Stack
           direction="row"

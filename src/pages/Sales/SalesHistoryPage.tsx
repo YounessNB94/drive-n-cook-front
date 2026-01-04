@@ -192,7 +192,6 @@ const SalesHistoryPage = ({ onBack }: SalesHistoryPageProps): React.ReactElement
       <Container maxWidth="lg">
         <PageHeader
           title={t('salesHistory.title')}
-          subtitle={t('salesHistory.subtitle')}
           backLabel={t('salesHistory.cta.back')}
           onBack={onBack}
         />

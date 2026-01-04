@@ -107,7 +107,6 @@ const WarehousesPage = ({ onBack }: WarehousesPageProps): React.ReactElement => 
       <Container maxWidth="lg">
         <PageHeader
           title={t('warehouses.title')}
-          subtitle={t('warehouses.subtitle')}
           backLabel={t('warehouses.cta.back')}
           onBack={onBack}
           actions={

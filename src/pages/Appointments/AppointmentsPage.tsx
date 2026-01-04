@@ -307,7 +307,6 @@ const AppointmentsPage = ({ onBack }: AppointmentsPageProps): React.ReactElement
       <Container maxWidth="lg">
         <PageHeader
           title={t('appointments.title')}
-          subtitle={t('appointments.subtitle')}
           backLabel={t('appointments.cta.back')}
           onBack={onBack}
         />

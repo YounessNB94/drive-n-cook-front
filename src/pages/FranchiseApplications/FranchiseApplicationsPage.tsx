@@ -213,7 +213,6 @@ const FranchiseApplicationsPage = ({ onBack }: FranchiseApplicationsPageProps): 
       <Container maxWidth="lg">
         <PageHeader
           title={t('franchiseApplications.title')}
-          subtitle={t('franchiseApplications.subtitle')}
           backLabel={t('franchiseTerms.cta.dashboard')}
           onBack={onBack}
           actions={

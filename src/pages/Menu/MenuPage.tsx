@@ -95,13 +95,6 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
     [menuItems],
   );
 
-  const formatDate = (isoDate?: string): string => {
-    if (!isoDate) {
-      return '—';
-    }
-    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(isoDate));
-  };
-
   const validateForm = (form: ItemFormState, options: { skipName?: boolean; requireInventory?: boolean } = {}): FormErrors => {
     const { skipName = false, requireInventory = false } = options;
     const errors: FormErrors = {};
@@ -388,7 +381,6 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
       <Container maxWidth="lg">
         <PageHeader
           title={t('menu.title')}
-          subtitle={t('menu.subtitle')}
           backLabel={t('menu.cta.back')}
           onBack={onBack}
         />
@@ -400,15 +392,6 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
           {!menu && (
             <Button variant="outlined" onClick={() => void handleCreateMenu()} disabled={isCreatingMenu}>
               {t('menu.cta.createMenu')}
-            </Button>
-          )}
-          {menu && (
-            <Button
-              variant="outlined"
-              onClick={() => void handleToggleStatus()}
-              disabled={isSavingStatus}
-            >
-              {menu.status === 'DRAFT' ? t('menu.cta.publish') : t('menu.cta.unpublish')}
             </Button>
           )}
         </Stack>
@@ -424,39 +407,6 @@ const MenuPage = ({ onBack }: MenuPageProps): React.ReactElement => {
             <CircularProgress size={32} />
           </Stack>
         )}
-
-        <Card sx={{ mb: 3 }}>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              {t('menu.summary.title')}
-            </Typography>
-            {!menu ? (
-              <Alert severity="info">{t('menu.messages.menuMissing')}</Alert>
-            ) : (
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
-                <Stack spacing={0.5} flexGrow={1}>
-                  <Stack direction="row" spacing={1} alignItems="center">
-                    <Typography variant="subtitle1">{t('menu.summary.statusLabel')}</Typography>
-                    <Chip
-                      label={t(`menu.statuses.${menu.status}`)}
-                      color={menu.status === 'PUBLISHED' ? 'success' : 'warning'}
-                      size="small"
-                    />
-                  </Stack>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('menu.summary.updatedAt', { date: formatDate(menu.updatedAt) })}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {t('menu.summary.helper')}
-                  </Typography>
-                </Stack>
-                <Button variant="text" onClick={handleToggleStatus} disabled={!menu}>
-                  {menu.status === 'DRAFT' ? t('menu.cta.publish') : t('menu.cta.unpublish')}
-                </Button>
-              </Stack>
-            )}
-          </CardContent>
-        </Card>
 
         <Card sx={{ mb: 3 }}>
           <CardContent>

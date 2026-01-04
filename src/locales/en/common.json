@@ -20,6 +20,40 @@
     "dashboard": "Dashboard",
     "language": "Language"
   },
+  "auth": {
+    "signup": {
+      "title": "Request franchise access",
+      "subtitle": "Share a few details and we will finalize your onboarding once authentication is fully open.",
+      "messages": {
+        "pendingApi": "Franchise authentication endpoints are still being finalized. Submitting this form only keeps data locally for now.",
+        "success": "Thanks! Your information has been stored locally (mock). Our HQ team will reach out as soon as the secure flow is ready."
+      },
+      "fields": {
+        "firstName": { "label": "First name", "placeholder": "Sarah" },
+        "lastName": { "label": "Last name", "placeholder": "Martin" },
+        "email": { "label": "Email", "placeholder": "you@example.com" },
+        "phone": {
+          "label": "Phone number",
+          "placeholder": "+33 6 00 00 00 00",
+          "helper": "Optional. Helps us schedule discovery calls."
+        },
+        "companyName": { "label": "Company", "placeholder": "Food Truck SARL" },
+        "address": { "label": "Business address", "placeholder": "12 rue des Lilas, 75000 Paris" },
+        "password": { "label": "Password", "placeholder": "At least 8 characters" }
+      },
+      "cta": {
+        "submit": "Send my application",
+        "back": "Back to landing",
+        "haveAccount": "Already have an account? Return to landing"
+      },
+      "validation": {
+        "required": "This field is required.",
+        "email": "Enter a valid email address.",
+        "passwordLength": "Use at least {{count}} characters.",
+        "maxLength": "Keep it under {{count}} characters."
+      }
+    }
+  },
   "landing": {
     "hero": {
       "title": "Driv’n Cook",
@@ -174,7 +208,6 @@
       "truck": "Truck & incidents",
       "loyaltyCards": "Loyalty cards",
       "sales": "Sales history",
-      "revenues": "Aggregated revenues",
       "reports": "Analytics reports"
     },
     "cta": {
@@ -182,7 +215,6 @@
       "manageSupply": "Manage orders",
       "editMenu": "Edit menu",
       "seeSales": "Analyze sales",
-      "seeRevenues": "Review revenues",
       "seeReports": "Open reports"
     },
     "statuses": {
@@ -203,7 +235,7 @@
     "title": "Sales history",
     "subtitle": "Analyze sales per period and menu item based on GET /sales.",
     "cta": {
-      "back": "Back",
+      "back": "Back to dashboard",
       "refresh": "Refresh",
       "export": "Export CSV",
       "apply": "Apply filters",
@@ -246,7 +278,7 @@
       "title": "Customer orders",
       "subtitle": "Manage GET /customer-orders, POST /customer-orders, PATCH /customer-orders/{orderId}, and POST /customer-orders/{orderId}/items against the live API.",
       "cta": {
-        "back": "Back",
+        "back": "Back to dashboard",
         "refresh": "Refresh",
         "create": "Create order",
         "newOrder": "New order",
@@ -373,56 +405,18 @@
         }
       }
     },
-  "revenues": {
-    "title": "Aggregated revenues",
-    "subtitle": "Choose a period and granularity to mirror GET /revenues and visualize RevenuePoint items.",
-    "cta": {
-      "back": "Back",
-      "refresh": "Refresh",
-      "apply": "Apply filters",
-      "reset": "Reset"
-    },
-    "filters": {
-      "from": "From",
-      "to": "To",
-      "granularity": "Granularity",
-      "options": {
-        "day": "Per day",
-        "week": "Per week",
-        "month": "Per month"
-      }
-    },
-    "validation": {
-      "range": "The end date must be after the start date.",
-      "missing": "Select a start date before applying the filters."
-    },
-    "totals": {
-      "title": "Current total",
-      "amount": "€{{amount}} incl. tax",
-      "points": "{{count}} periods"
-    },
-    "table": {
-      "period": "Period",
-      "amount": "Amount",
-      "granularity": "Granularity"
-    },
-    "messages": {
-      "empty": "No revenue data for this selection.",
-      "refresh": "Revenues reloaded (mock)."
-    }
-  },
   "loyaltyCards": {
     "title": "Loyalty cards",
     "subtitle": "Uses POST /loyalty-cards, GET /loyalty-cards, GET /loyalty-cards/{cardId}, and GET /loyalty-cards?code=XYZ directly against the backend (see doc/endpoints.md).",
     "cta": {
-      "back": "Back",
+      "back": "Back to dashboard",
       "refresh": "Refresh",
       "create": "New card",
       "select": "Inspect this card",
       "clear": "Close details"
     },
     "creation": {
-      "description": "Select \"New card\" to ask the API to generate the customer reference and code automatically. Cards start with 0 points."
+      "description": "Create a card instantly: we generate the customer reference and code, and it starts at 0 points."
     },
     "details": {
       "title": "Card details",
@@ -457,7 +451,7 @@
     "title": "Truck, incidents & maintenance",
     "subtitle": "Stay aligned with GET /trucks/me, GET /trucks/{truckId}/incidents, GET /trucks/{truckId}/maintenance-records, and POST /trucks/{truckId}/incidents.",
     "cta": {
-      "back": "Back",
+      "back": "Back to dashboard",
       "refresh": "Refresh",
       "createIncident": "Log incident"
     },
@@ -556,7 +550,7 @@
     "title": "Analytics reports",
     "subtitle": "Trigger POST /reports with ReportRequest and follow statuses via GET /reports/{reportId}.",
     "cta": {
-      "back": "Back",
+      "back": "Back to dashboard",
       "refresh": "Refresh",
       "generate": "Request report"
     },
@@ -570,6 +564,7 @@
       "validation": {
         "typeRequired": "Pick a report type before launching.",
         "fromRequired": "Start date is required.",
+        "toRequired": "End date is required.",
         "range": "The end date must be after the start date."
       }
     },

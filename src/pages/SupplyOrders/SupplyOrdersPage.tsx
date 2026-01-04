@@ -94,7 +94,7 @@ const initialItemsDialogState: ItemsDialogState = {
   loading: false,
   submitting: false,
   error: undefined,
-  addItem: { quantity: 1 },
+  addItem: { quantity: 1, error: undefined },
 };
 
 const initialMetadataDialogState: MetadataDialogState = {
@@ -498,7 +498,6 @@ const SupplyOrdersPage = ({ onBack }: SupplyOrdersPageProps): React.ReactElement
       <Container maxWidth="lg">
         <PageHeader
           title={t('supplyOrders.title')}
-          subtitle={t('supplyOrders.subtitle')}
           backLabel={t('supplyOrders.cta.back')}
           onBack={onBack}
         />

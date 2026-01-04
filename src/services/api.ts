@@ -1,4 +1,5 @@
-import { apiRequest, buildJsonBody } from './httpClient';
+import { buildApiUrl } from '../config/api';
+import { ApiError, apiRequest, buildJsonBody } from './httpClient';
 import {
   Appointment,
   AppointmentPatch,
@@ -23,7 +24,6 @@ import {
   MenuItemCreate,
   MenuItemPatch,
   MenuPatch,
-  Report,
   ReportRequest,
   RevenuePoint,
   Sale,
@@ -211,10 +211,30 @@ export const revenuesApi = {
 };
 
 export const reportsApi = {
-  list: () => apiRequest<Report[]>({ path: '/reports' }),
-  request: (payload: ReportRequest) =>
-    apiRequest<Report>({ path: '/reports', method: 'POST', body: buildJsonBody(payload) }),
-  get: (reportId: number) => apiRequest<Report>({ path: `/reports/${reportId}` }),
+  requestMyReport: async (
+    payload: ReportRequest,
+  ): Promise<{ blob: Blob; fileName?: string | undefined }> => {
+    const response = await fetch(buildApiUrl('/reports/me'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: buildJsonBody(payload),
+    });
+    if (!response.ok) {
+      throw new ApiError('Failed to request report', response.status);
+    }
+    const blob = await response.blob();
+    const disposition = response.headers.get('Content-Disposition');
+    let fileName: string | undefined;
+    if (disposition) {
+      const match = disposition.match(/filename="?([^";]+)"?/i);
+      if (match?.[1]) {
+        fileName = match[1];
+      }
+    }
+    return { blob, fileName };
+  },
 };
 
 export const trucksApi = {
